@@ -14,6 +14,54 @@
         "mature": "#A6A34D",
         "highlight": "#E88A9C"
       }
+    },
+    {
+      "id": "manjericao",
+      "name": "Manjericão",
+      "growthDays": 1,
+      "sellPrice": 9,
+      "buyPrice": 5,
+      "startingSeeds": 0,
+      "shape": "leafy",
+      "heightScale": 0.85,
+      "colors": {
+        "seed": "#D9B58C",
+        "sprout": "#A6A34D",
+        "mature": "#A6A34D",
+        "highlight": "#718B3E"
+      }
+    },
+    {
+      "id": "morango",
+      "name": "Morango",
+      "growthDays": 2,
+      "sellPrice": 19,
+      "buyPrice": 10,
+      "startingSeeds": 0,
+      "shape": "berry",
+      "heightScale": 0.7,
+      "colors": {
+        "seed": "#D9B58C",
+        "sprout": "#718B3E",
+        "mature": "#718B3E",
+        "highlight": "#E88A9C"
+      }
+    },
+    {
+      "id": "lavanda",
+      "name": "Lavanda",
+      "growthDays": 3,
+      "sellPrice": 28,
+      "buyPrice": 14,
+      "startingSeeds": 0,
+      "shape": "spike",
+      "heightScale": 1.15,
+      "colors": {
+        "seed": "#D9B58C",
+        "sprout": "#A6A34D",
+        "mature": "#A6A34D",
+        "highlight": "#9B7EC2"
+      }
     }
   ]
 }

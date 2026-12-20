@@ -364,9 +364,11 @@ function runAction(candidate: FocusCandidate): void {
   }
 }
 
-function buyStartingSeed(): void {
+function buySelectedSeed(): void {
   const store = useGameStore.getState()
-  const crop = getCrop(cropsData.startingCrop)
+  const selected = cropsData.crops[store.shopIndex]
+  if (!selected) return
+  const crop = getCrop(selected.id)
   if (store.buySeed(crop.id)) store.showNotice(getNotice('seedBought', { crop: crop.name }))
   else store.showNotice(getNotice('notEnoughCoins'))
 }
@@ -384,7 +386,7 @@ function handleAction(action: 'interact' | 'cancel'): void {
     return
   }
   if (state.shopOpen) {
-    if (action === 'interact') buyStartingSeed()
+    if (action === 'interact') buySelectedSeed()
     else state.closeShop()
     return
   }
@@ -399,9 +401,24 @@ function handleAction(action: 'interact' | 'cancel'): void {
   if (candidate) runAction(candidate)
 }
 
+function handleCycle(direction: 1 | -1): void {
+  const state = useGameStore.getState()
+  if (state.shopOpen) {
+    state.moveShopCursor(direction)
+    return
+  }
+  if (isInputLocked(state)) return
+  state.cycleSeed(direction)
+}
+
 export function attachInteractionController(): () => void {
   return input.subscribe((event) => {
     if (event.type !== 'action') return
+    if (event.action === 'cycle_prev' || event.action === 'cycle_next') {
+      const direction = event.action === 'cycle_next' ? 1 : -1
+      queueMicrotask(() => handleCycle(direction))
+      return
+    }
     if (event.action !== 'interact' && event.action !== 'cancel') return
     const action = event.action
     queueMicrotask(() => handleAction(action))

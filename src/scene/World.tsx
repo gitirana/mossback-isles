@@ -3,24 +3,26 @@ import { useRef } from 'react'
 import type { Group } from 'three'
 import { config } from '../core/config'
 import { DioramaCamera } from './DioramaCamera'
+import { Fireflies } from './Fireflies'
 import { InteractionSystem } from './InteractionSystem'
 import { Island } from './Island'
+import { Lanterns } from './Lanterns'
 import { Lighting } from './Lighting'
 import { Player } from './Player'
 import { Sea } from './Sea'
 
-const { camera, colors, sea } = config
+const { camera } = config
 
 function WorldContents() {
   const playerRef = useRef<Group>(null)
 
   return (
     <>
-      <color attach="background" args={[colors.seaDeep]} />
-      <fog attach="fog" args={[colors.seaDeep, sea.fogNear, sea.fogFar]} />
       <Lighting />
       <Sea />
       <Island />
+      <Lanterns />
+      <Fireflies />
       <Player playerRef={playerRef} />
       <InteractionSystem />
       <DioramaCamera targetRef={playerRef} />

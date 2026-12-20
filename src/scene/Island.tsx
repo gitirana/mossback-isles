@@ -1,11 +1,13 @@
 import { config, islands } from '../core/config'
 import { useGameStore } from '../core/gameState'
+import { lightingData } from '../core/lighting'
 import type { BoxCollider, CircleCollider } from '../core/types'
 import { Boatman, ShippingBin } from './Dock'
 import { Farm } from './Farm'
 import { RootBridge, WestBridge } from './Bridges'
 import { Islet1 } from './Islet'
 import { IslandGround, Rock, Tree } from './Props'
+import { WaterSpiritTurtle } from './WaterSpiritTurtle'
 import { Stall, WaterChannels } from './Village'
 
 const { island, colors, pier } = config
@@ -39,6 +41,7 @@ function Fountain({ collider }: { collider: CircleCollider }) {
         <sphereGeometry args={[0.35, 12, 8]} />
         <meshStandardMaterial color={colors.fountainBasin} flatShading />
       </mesh>
+      <WaterSpiritTurtle config={lightingData.turtle} rimY={0.6} />
     </group>
   )
 }

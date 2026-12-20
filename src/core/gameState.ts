@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { config, GATE_AQUEDUCT_1, islands } from './config'
 import { cropsData, getCrop, getNotice, getNote, getNpc } from './data'
+import { dayClock, phaseLabelAt, resetDayClock } from './lighting'
 import { NO_GATES } from './physics'
 import type { GateSet } from './physics'
 
@@ -80,6 +81,9 @@ export interface GameStore {
   fountainLevel: FountainLevel
   readNote1: boolean
   shopOpen: boolean
+  shopIndex: number
+  selectedSeed: string | null
+  dayPhase: string
   plant: (plotId: number) => boolean
   water: (plotId: number) => boolean
   harvest: (plotId: number) => string | null
@@ -91,6 +95,9 @@ export interface GameStore {
   closeNote: () => void
   openShop: () => void
   closeShop: () => void
+  moveShopCursor: (direction: 1 | -1) => void
+  cycleSeed: (direction: 1 | -1) => void
+  setDayPhase: (label: string) => void
   openDialogue: (npcId: string) => void
   advanceDialogue: () => void
   closeDialogue: () => void
@@ -131,6 +138,17 @@ export function pickSeedCrop(seeds: Record<string, number>): string | null {
     if ((seeds[crop.id] ?? 0) > 0) return crop.id
   }
   return null
+}
+
+export function ownedSeedIds(seeds: Record<string, number>): string[] {
+  return cropsData.crops.filter((crop) => (seeds[crop.id] ?? 0) > 0).map((crop) => crop.id)
+}
+
+export function resolveSeed(state: Pick<GameStore, 'seeds' | 'selectedSeed'>): string | null {
+  if (state.selectedSeed !== null && (state.seeds[state.selectedSeed] ?? 0) > 0) {
+    return state.selectedSeed
+  }
+  return pickSeedCrop(state.seeds)
 }
 
 export function totalSeeds(seeds: Record<string, number>): number {
@@ -181,14 +199,19 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   fountainLevel: 0,
   readNote1: false,
   shopOpen: false,
+  shopIndex: 0,
+  selectedSeed: pickSeedCrop(createSeeds()),
+  dayPhase: phaseLabelAt(dayClock.time),
 
   plant: (plotId) => {
     const state = get()
     const plot = state.plots.find((item) => item.id === plotId)
-    const cropId = pickSeedCrop(state.seeds)
+    const cropId = resolveSeed(state)
     if (!plot || plot.cropId !== null || cropId === null) return false
+    const nextSeeds = { ...state.seeds, [cropId]: (state.seeds[cropId] ?? 0) - 1 }
     set({
-      seeds: { ...state.seeds, [cropId]: (state.seeds[cropId] ?? 0) - 1 },
+      seeds: nextSeeds,
+      selectedSeed: (nextSeeds[cropId] ?? 0) > 0 ? cropId : pickSeedCrop(nextSeeds),
       plots: replacePlot(state.plots, plotId, {
         ...plot,
         cropId,
@@ -260,7 +283,9 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     })
     const itemsSold = state.shippingBin.items
     const coinsEarned = state.shippingBin.value
+    resetDayClock()
     set({
+      dayPhase: phaseLabelAt(0),
       day: state.day + 1,
       coins: state.coins + coinsEarned,
       plots,
@@ -294,6 +319,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     set({
       coins: state.coins - crop.buyPrice,
       seeds: { ...state.seeds, [cropId]: (state.seeds[cropId] ?? 0) + 1 },
+      selectedSeed: resolveSeed(state) ?? cropId,
     })
     return true
   },
@@ -309,9 +335,29 @@ export const useGameStore = create<GameStore>()((set, get) => ({
 
   closeNote: () => set({ activeNote: null }),
 
-  openShop: () => set({ shopOpen: true }),
+  openShop: () => set({ shopOpen: true, shopIndex: 0 }),
 
   closeShop: () => set({ shopOpen: false }),
+
+  moveShopCursor: (direction) => {
+    const total = cropsData.crops.length
+    if (total === 0) return
+    set({ shopIndex: (get().shopIndex + direction + total) % total })
+  },
+
+  cycleSeed: (direction) => {
+    const state = get()
+    const owned = ownedSeedIds(state.seeds)
+    if (owned.length < 2) return
+    const current = resolveSeed(state)
+    const index = current === null ? -1 : owned.indexOf(current)
+    const next = owned[(index + direction + owned.length) % owned.length]
+    if (next !== undefined) set({ selectedSeed: next })
+  },
+
+  setDayPhase: (label) => {
+    if (get().dayPhase !== label) set({ dayPhase: label })
+  },
 
   openDialogue: (npcId) => {
     const { flags } = get()

@@ -23,3 +23,11 @@ export function interactGlyph(device: InputDevice): string {
 export function cancelGlyph(device: InputDevice): string {
   return device === 'gamepad' ? '○' : 'Esc'
 }
+
+export function cyclePrevGlyph(device: InputDevice): string {
+  return device === 'gamepad' ? 'L1' : 'Q'
+}
+
+export function cycleNextGlyph(device: InputDevice): string {
+  return device === 'gamepad' ? 'R1' : 'R'
+}

@@ -1,0 +1,110 @@
+{
+  "dayDurationSeconds": 240,
+  "keyframes": [
+    {
+      "id": "manha",
+      "label": "Manhã",
+      "t": 0.0,
+      "sunColor": "#FFF1D6",
+      "sunIntensity": 2.4,
+      "sunPosition": [-22, 20, 16],
+      "skyColor": "#FAF3E6",
+      "groundColor": "#279C9F",
+      "ambientIntensity": 0.7,
+      "fogColor": "#176F83",
+      "fogNear": 42,
+      "fogFar": 120,
+      "lanternIntensity": 0,
+      "firefliesOpacity": 0
+    },
+    {
+      "id": "tarde",
+      "label": "Tarde",
+      "t": 0.45,
+      "sunColor": "#FFD49A",
+      "sunIntensity": 2.3,
+      "sunPosition": [10, 17, 22],
+      "skyColor": "#FFE7C2",
+      "groundColor": "#279C9F",
+      "ambientIntensity": 0.62,
+      "fogColor": "#1B7787",
+      "fogNear": 40,
+      "fogFar": 115,
+      "lanternIntensity": 0,
+      "firefliesOpacity": 0
+    },
+    {
+      "id": "entardecer",
+      "label": "Entardecer",
+      "t": 0.72,
+      "sunColor": "#E9894F",
+      "sunIntensity": 1.5,
+      "sunPosition": [28, 8, 12],
+      "skyColor": "#E8A98F",
+      "groundColor": "#4A5F7A",
+      "ambientIntensity": 0.45,
+      "fogColor": "#5E5470",
+      "fogNear": 36,
+      "fogFar": 105,
+      "lanternIntensity": 0.55,
+      "firefliesOpacity": 0.25
+    },
+    {
+      "id": "noite",
+      "label": "Noite",
+      "t": 1.0,
+      "sunColor": "#7F95D6",
+      "sunIntensity": 0.4,
+      "sunPosition": [20, 22, -12],
+      "skyColor": "#3B4F7A",
+      "groundColor": "#12303F",
+      "ambientIntensity": 0.3,
+      "fogColor": "#0D2638",
+      "fogNear": 30,
+      "fogFar": 90,
+      "lanternIntensity": 1,
+      "firefliesOpacity": 1
+    }
+  ],
+  "lantern": {
+    "poleColor": "#A66C3E",
+    "baseColor": "#CC7045",
+    "capColor": "#CC7045",
+    "globeColor": "#FAF3E6",
+    "emissiveColor": "#FFB35C",
+    "lightColor": "#FFC27A",
+    "poleHeight": 1.9,
+    "globeRadius": 0.2,
+    "emissiveMax": 2.4,
+    "lightMax": 7,
+    "lightDistance": 8,
+    "lightDecay": 2,
+    "items": [
+      { "id": "casinha", "x": -4.9, "z": -3.3, "light": true },
+      { "id": "pier", "x": 13.2, "z": 1.95, "light": true },
+      { "id": "fonte", "x": 3.6, "z": -1.6, "light": true },
+      { "id": "canteiro", "x": -4.0, "z": 6.2, "light": false }
+    ]
+  },
+  "fireflies": {
+    "count": 30,
+    "radius": 12,
+    "minHeight": 1,
+    "maxHeight": 3.2,
+    "size": 0.22,
+    "driftSpeed": 0.35,
+    "driftAmount": 0.9,
+    "colors": ["#FFD49A", "#FAF3E6"]
+  },
+  "turtle": {
+    "x": 0,
+    "z": 2.05,
+    "yaw": 0,
+    "shellColor": "#FAF3E6",
+    "bandColor": "#279C9F",
+    "mossColor": "#A6A34D",
+    "sproutColor": "#718B3E",
+    "skinColor": "#F1E4CB",
+    "eyeColor": "#3A2C25"
+  }
+}

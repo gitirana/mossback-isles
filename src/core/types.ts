@@ -96,9 +96,6 @@ export interface IslandConfig {
 }
 
 export interface LightingConfig {
-  hemiIntensity: number
-  dirIntensity: number
-  dirPosition: { x: number; y: number; z: number }
   shadowMapSize: number
   shadowExtent: number
   shadowBias: number
@@ -136,9 +133,6 @@ export interface Palette {
   playerTunic: string
   playerBackpack: string
   playerDetail: string
-  hemiSky: string
-  hemiGround: string
-  sun: string
   uiText: string
   uiBackground: string
 }
@@ -151,7 +145,7 @@ export interface GameConfig {
   pier: RectArea
   garden: RectArea
   colliders: { circles: CircleCollider[]; boxes: BoxCollider[] }
-  sea: { size: number; fogNear: number; fogFar: number }
+  sea: { size: number }
   lighting: LightingConfig
   hud: { actionDisplayMs: number; noticeMs: number }
   farm: FarmConfig
@@ -203,6 +197,8 @@ export interface CropColors {
   highlight: string
 }
 
+export type CropShape = 'bush' | 'leafy' | 'berry' | 'spike'
+
 export interface CropDef {
   id: string
   name: string
@@ -210,6 +206,8 @@ export interface CropDef {
   sellPrice: number
   buyPrice: number
   startingSeeds: number
+  shape?: CropShape
+  heightScale?: number
   colors: CropColors
 }
 
@@ -293,4 +291,75 @@ export interface IslandsConfig {
   channels: ChannelSegment[]
   interaction: IslandsInteraction
   colliders: { circles: CircleCollider[]; boxes: BoxCollider[] }
+}
+
+export interface LightingKeyframe {
+  id: string
+  label: string
+  t: number
+  sunColor: string
+  sunIntensity: number
+  sunPosition: number[]
+  skyColor: string
+  groundColor: string
+  ambientIntensity: number
+  fogColor: string
+  fogNear: number
+  fogFar: number
+  lanternIntensity: number
+  firefliesOpacity: number
+}
+
+export interface LanternItem {
+  id: string
+  x: number
+  z: number
+  light: boolean
+}
+
+export interface LanternConfig {
+  poleColor: string
+  baseColor: string
+  capColor: string
+  globeColor: string
+  emissiveColor: string
+  lightColor: string
+  poleHeight: number
+  globeRadius: number
+  emissiveMax: number
+  lightMax: number
+  lightDistance: number
+  lightDecay: number
+  items: LanternItem[]
+}
+
+export interface FirefliesConfig {
+  count: number
+  radius: number
+  minHeight: number
+  maxHeight: number
+  size: number
+  driftSpeed: number
+  driftAmount: number
+  colors: string[]
+}
+
+export interface TurtleConfig {
+  x: number
+  z: number
+  yaw: number
+  shellColor: string
+  bandColor: string
+  mossColor: string
+  sproutColor: string
+  skinColor: string
+  eyeColor: string
+}
+
+export interface LightingFile {
+  dayDurationSeconds: number
+  keyframes: LightingKeyframe[]
+  lantern: LanternConfig
+  fireflies: FirefliesConfig
+  turtle: TurtleConfig
 }

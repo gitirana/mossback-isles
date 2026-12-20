@@ -2,7 +2,7 @@ import rawCrops from '../data/crops.json'
 import rawDialogues from '../data/dialogues.json'
 import type { CropDef, CropsFile, DialoguesFile, NoteDef, NpcDialogues } from './types'
 
-export const cropsData: CropsFile = rawCrops
+export const cropsData = rawCrops as CropsFile
 export const dialoguesData: DialoguesFile = rawDialogues
 
 const cropIndex = new Map<string, CropDef>(cropsData.crops.map((crop) => [crop.id, crop]))
