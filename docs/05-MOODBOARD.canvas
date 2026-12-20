@@ -1,0 +1,8 @@
+{
+	"nodes":[
+		{"id":"abc52a6909fc0d7f","type":"file","file":"_assets/ref-espirito-agua.png","x":-520,"y":-320,"width":400,"height":225},
+		{"id":"18845c6c64207a19","type":"file","file":"_assets/ref-vila-arquipelago.png","x":-540,"y":-20,"width":533,"height":300},
+		{"id":"55107e00a70c94a1","x":-40,"y":-300,"width":400,"height":225,"type":"file","file":"_assets/ref-protagonista-quintal.png"}
+	],
+	"edges":[]
+}
