@@ -9,7 +9,7 @@ interface FrameProps extends IconProps {
   children: ReactNode
 }
 
-function Frame({ size = 28, viewBox = '0 0 32 32', children }: FrameProps) {
+export function Frame({ size = 28, viewBox = '0 0 32 32', children }: FrameProps) {
   return (
     <svg
       width={size}

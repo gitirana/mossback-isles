@@ -1,6 +1,13 @@
 import { config, getIslandBox, islands, plotLayout } from './config'
-import { cropsData, getCrop, getNotice } from './data'
-import { isInputLocked, pickSeedCrop, sellableCropIds, SEED_SELLER_ID, useGameStore } from './gameState'
+import { cropsData, getCrop, getDecoration, getNotice } from './data'
+import {
+  decorationCellStatus,
+  isInputLocked,
+  pickSeedCrop,
+  sellableCropIds,
+  SEED_SELLER_ID,
+  useGameStore,
+} from './gameState'
 import type { GameStore } from './gameState'
 import { input } from './input'
 import { playerTransform } from './playerTransform'
@@ -282,7 +289,7 @@ export const indicatorAnchor: { element: HTMLElement | null } = { element: null 
 
 export function updateFocus(): void {
   const state = useGameStore.getState()
-  const candidate = isInputLocked(state) ? null : pickCandidate(state)
+  const candidate = isInputLocked(state) || state.isDecorating ? null : pickCandidate(state)
   const nextId = candidate?.interactable.id ?? null
   const nextLabel = candidate ? ACTION_LABEL[candidate.action] : null
   if (nextId === (currentFocus?.id ?? null) && nextLabel === (currentFocus?.label ?? null)) return
@@ -375,9 +382,38 @@ function depositSelectedCrop(): void {
   }
 }
 
+function runDecorationInteract(): void {
+  const store = useGameStore.getState()
+  const { gridX, gridZ } = store.decorationCursor
+  const status = decorationCellStatus(store)
+  if (status === 'occupied') {
+    const removedId = store.removeDecorationAt(gridX, gridZ)
+    if (removedId) store.showNotice(getNotice('decorRemoved', { item: getDecoration(removedId).name }))
+    return
+  }
+  if (status === 'noStock') {
+    store.showNotice(getNotice('decorNoStock'))
+    return
+  }
+  if (status === 'invalid') {
+    store.showNotice(getNotice('decorBlocked'))
+    return
+  }
+  const placedId = store.selectedDecorationId
+  if (store.placeDecoration(gridX, gridZ, store.decorationRotation)) {
+    store.showNotice(getNotice('decorPlaced', { item: getDecoration(placedId).name }))
+  }
+}
+
 function handleAction(action: 'interact' | 'cancel'): void {
   const state = useGameStore.getState()
   if (state.sleeping) return
+
+  if (state.isDecorating) {
+    if (action === 'interact') runDecorationInteract()
+    else state.exitDecorateMode()
+    return
+  }
 
   if (state.daySummary) {
     state.closeSummary()
@@ -410,6 +446,11 @@ function handleAction(action: 'interact' | 'cancel'): void {
 
 function handleCycle(direction: 1 | -1): void {
   const state = useGameStore.getState()
+  if (state.isDecorating) {
+    if (direction === 1) state.selectNextDecoration()
+    else state.selectPrevDecoration()
+    return
+  }
   if (isInputLocked(state)) return
   state.cycleSeed(direction)
 }
@@ -431,6 +472,17 @@ export function attachInteractionController(): () => void {
     if (event.action === 'cycle_prev' || event.action === 'cycle_next') {
       const direction = event.action === 'cycle_next' ? 1 : -1
       queueMicrotask(() => handleCycle(direction))
+      return
+    }
+    if (event.action === 'decorate_mode') {
+      queueMicrotask(() => useGameStore.getState().toggleDecorateMode())
+      return
+    }
+    if (event.action === 'rotate') {
+      queueMicrotask(() => {
+        const state = useGameStore.getState()
+        if (state.isDecorating) state.rotateDecorationPreview()
+      })
       return
     }
     if (event.action !== 'interact' && event.action !== 'cancel') return

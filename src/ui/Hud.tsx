@@ -1,12 +1,11 @@
 import type { CSSProperties } from 'react'
-import { config } from '../core/config'
 import { cropsData, getCrop } from '../core/data'
 import { ownedSeedIds, resolveSeed, useGameStore } from '../core/gameState'
 import { BasketIcon, CoinIcon, CropIcon, SunIcon } from './CropIcon'
-import { keyCapStyle, panelStyle, SANS_FONT } from './theme'
+import { DecorationBar, DecorationBadge, DecorateHint } from './DecorationBar'
+import { seedBarStyle, seedNameStyle, seedRowStyle, slotCountStyle, slotStyle } from './barStyles'
+import { keyCapStyle, panelStyle } from './theme'
 import { cycleNextGlyph, cyclePrevGlyph, useInputDevice } from './useInputDevice'
-
-const { colors } = config
 
 const topRightStyle: CSSProperties = {
   ...panelStyle,
@@ -61,35 +60,6 @@ const mutedStyle: CSSProperties = { opacity: 0.7 }
 
 const phaseStyle: CSSProperties = { opacity: 0.7, fontWeight: 500 }
 
-const seedBarStyle: CSSProperties = {
-  position: 'fixed',
-  bottom: 12,
-  left: '50%',
-  transform: 'translateX(-50%)',
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: 6,
-  fontFamily: SANS_FONT,
-  color: colors.uiText,
-  userSelect: 'none',
-  pointerEvents: 'none',
-}
-
-const seedRowStyle: CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
-}
-
-const seedNameStyle: CSSProperties = {
-  ...panelStyle,
-  padding: '2px 12px',
-  borderRadius: 999,
-  fontSize: 12,
-  fontWeight: 700,
-}
-
 const emptyBarStyle: CSSProperties = {
   ...panelStyle,
   padding: '6px 14px',
@@ -100,45 +70,6 @@ const iconTextStyle: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   gap: 6,
-}
-
-function slotStyle(selected: boolean): CSSProperties {
-  return {
-    position: 'relative',
-    width: 54,
-    height: 58,
-    boxSizing: 'border-box',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 13,
-    background: selected ? '#FFFBF2' : '#F1E4CB',
-    border: `3px solid ${selected ? '#CC7045' : '#D9B58C'}`,
-    boxShadow: selected
-      ? '0 3px 0 rgba(166, 108, 62, 0.45), 0 0 0 3px rgba(204, 112, 69, 0.22)'
-      : '0 2px 0 rgba(166, 108, 62, 0.25)',
-    transform: selected ? 'translateY(-3px) scale(1.05)' : 'scale(1)',
-    opacity: selected ? 1 : 0.8,
-    transition: 'transform 120ms ease',
-  }
-}
-
-const slotCountStyle: CSSProperties = {
-  position: 'absolute',
-  right: -6,
-  bottom: -7,
-  minWidth: 20,
-  height: 20,
-  padding: '0 5px',
-  boxSizing: 'border-box',
-  borderRadius: 999,
-  background: colors.uiText,
-  color: colors.uiBackground,
-  fontSize: 12,
-  fontWeight: 800,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
 }
 
 function SeedBar() {
@@ -186,6 +117,7 @@ export function Hud() {
   const harvested = useGameStore((state) => state.harvested)
   const binItems = useGameStore((state) => state.shippingBin.items)
   const notice = useGameStore((state) => state.notice)
+  const isDecorating = useGameStore((state) => state.isDecorating)
   const aqueductLevel = useGameStore((state) => (state.aqueduct1Restored ? state.fountainLevel : 0))
 
   return (
@@ -209,7 +141,9 @@ export function Hud() {
         </span>
         {binItems > 0 && <span style={mutedStyle}>Na caixa: {binItems}</span>}
       </div>
-      <SeedBar />
+      {isDecorating ? <DecorationBar /> : <SeedBar />}
+      <DecorationBadge />
+      <DecorateHint />
       {aqueductLevel > 0 && <div style={irrigationStyle}>Aqueduto {aqueductLevel}/3 • Irrigação ativa</div>}
       {notice && (
         <div key={notice.id} style={noticeStyle}>

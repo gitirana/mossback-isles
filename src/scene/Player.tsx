@@ -2,7 +2,8 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { RefObject } from 'react'
 import type { Group } from 'three'
-import { config, walkableWorld } from '../core/config'
+import { config } from '../core/config'
+import { collisionWorld } from '../core/decorationColliders'
 import { isInputLocked, openGates, useGameStore } from '../core/gameState'
 import { input } from '../core/input'
 import {
@@ -49,7 +50,7 @@ export function Player({ playerRef }: PlayerProps) {
     const nxt = next.current
 
     const state = useGameStore.getState()
-    const locked = isInputLocked(state)
+    const locked = isInputLocked(state) || state.isDecorating
     inputToWorld(locked ? NO_MOVE : input.state.move, cameraYaw, dir)
     tgt.x = dir.x * player.maxSpeed
     tgt.z = dir.z * player.maxSpeed
@@ -65,7 +66,7 @@ export function Player({ playerRef }: PlayerProps) {
 
     nxt.x = pos.x + vel.x * dt
     nxt.z = pos.z + vel.z * dt
-    resolveCollisions(nxt, player.radius, walkableWorld, openGates(state))
+    resolveCollisions(nxt, player.radius, collisionWorld, openGates(state))
 
     vel.x = (nxt.x - pos.x) / dt
     vel.z = (nxt.z - pos.z) / dt

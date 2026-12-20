@@ -1,0 +1,90 @@
+{
+  "grid": {
+    "cellSize": 1,
+    "cursorCooldownMs": 150,
+    "cursorStickThreshold": 0.5,
+    "edgeMargin": 0.3,
+    "clearance": 0.1,
+    "cameraViewMargin": 0.55,
+    "cursorFollowRate": 22,
+    "ringColors": {
+      "valid": "#279C9F",
+      "invalid": "#E88A9C",
+      "occupied": "#FFD49A"
+    },
+    "ghostOpacity": 0.55
+  },
+  "items": [
+    {
+      "id": "vaso_terracota",
+      "name": "Vaso de Terracota",
+      "price": 8,
+      "initialStock": 3,
+      "blocksMovement": true,
+      "color": "#CC7045",
+      "colors": { "foliage": "#718B3E", "soil": "#A66C3E" },
+      "footprint": { "kind": "circle", "r": 0.34, "h": 0.9 }
+    },
+    {
+      "id": "vaso_ceramica",
+      "name": "Vaso Ondas Turquesa",
+      "price": 12,
+      "initialStock": 2,
+      "blocksMovement": true,
+      "color": "#FAF3E6",
+      "colors": { "band": "#279C9F", "foliage": "#718B3E", "leaf": "#A6A34D" },
+      "footprint": { "kind": "circle", "r": 0.34, "h": 0.95 }
+    },
+    {
+      "id": "canteiro_flores",
+      "name": "Flores Corais",
+      "price": 6,
+      "initialStock": 4,
+      "blocksMovement": false,
+      "color": "#718B3E",
+      "colors": { "flower": "#E88A9C", "center": "#FAF3E6" },
+      "footprint": { "kind": "circle", "r": 0.3, "h": 0.4 }
+    },
+    {
+      "id": "pedra_jardim",
+      "name": "Pedra de Caminho",
+      "price": 4,
+      "initialStock": 6,
+      "blocksMovement": false,
+      "color": "#D9B58C",
+      "colors": { "accent": "#A88B70" },
+      "footprint": { "kind": "circle", "r": 0.42, "h": 0.08 }
+    },
+    {
+      "id": "cerca_madeira",
+      "name": "Cerca de Madeira",
+      "price": 6,
+      "initialStock": 4,
+      "blocksMovement": true,
+      "color": "#A66C3E",
+      "colors": { "cap": "#D9B58C" },
+      "footprint": { "kind": "box", "w": 1, "d": 0.2, "h": 0.6 }
+    },
+    {
+      "id": "banco_praca",
+      "name": "Banco de Praça",
+      "price": 16,
+      "initialStock": 2,
+      "blocksMovement": true,
+      "color": "#A66C3E",
+      "colors": { "stone": "#D9B58C" },
+      "footprint": { "kind": "box", "w": 0.95, "d": 0.5, "h": 0.8 }
+    },
+    {
+      "id": "lanterna_chao",
+      "name": "Lanterna de Chão",
+      "price": 14,
+      "initialStock": 2,
+      "blocksMovement": true,
+      "color": "#A88B70",
+      "colors": { "terracotta": "#CC7045", "globe": "#FAF3E6", "stone": "#D9B58C" },
+      "glow": 0.85,
+      "footprint": { "kind": "circle", "r": 0.28, "h": 0.85 }
+    }
+  ]
+}

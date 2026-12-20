@@ -15,6 +15,7 @@ const KEY_ACTIONS: Record<ActionName, readonly string[]> = {
   cycle_prev: ['KeyQ'],
   cycle_next: ['KeyR'],
   decorate_mode: ['KeyB'],
+  rotate: ['KeyF'],
   pause: ['Tab'],
 }
 
@@ -28,6 +29,7 @@ const KEY_MOVE = {
 const PAD_BUTTONS: Record<ActionName, number> = {
   interact: 0,
   cancel: 1,
+  rotate: 2,
   decorate_mode: 3,
   cycle_prev: 4,
   cycle_next: 5,

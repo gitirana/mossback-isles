@@ -39,3 +39,15 @@ export function navGlyph(device: InputDevice): string {
 export function navLabel(device: InputDevice): string {
   return device === 'gamepad' ? 'analógico / D-pad' : 'WASD / setas'
 }
+
+export function rotateGlyph(device: InputDevice): string {
+  return device === 'gamepad' ? '□' : 'F'
+}
+
+export function decorateGlyph(device: InputDevice): string {
+  return device === 'gamepad' ? '△' : 'B'
+}
+
+export function deviceLabel(device: InputDevice): string {
+  return device === 'gamepad' ? 'Controle' : 'Teclado'
+}

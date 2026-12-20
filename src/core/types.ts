@@ -14,6 +14,7 @@ export type ActionName =
   | 'cycle_prev'
   | 'cycle_next'
   | 'decorate_mode'
+  | 'rotate'
   | 'pause'
 
 export type InputDevice = 'gamepad' | 'keyboard'
@@ -371,3 +372,57 @@ export interface LightingFile {
   fireflies: FirefliesConfig
   turtle: TurtleConfig
 }
+
+export interface DecorationFootprintCircle {
+  kind: 'circle'
+  r: number
+  h: number
+}
+
+export interface DecorationFootprintBox {
+  kind: 'box'
+  w: number
+  d: number
+  h: number
+}
+
+export type DecorationFootprint = DecorationFootprintCircle | DecorationFootprintBox
+
+export interface DecorationDef {
+  id: string
+  name: string
+  price: number
+  initialStock: number
+  blocksMovement: boolean
+  color: string
+  colors: Partial<Record<string, string>>
+  glow?: number
+  footprint: DecorationFootprint
+}
+
+export interface DecorationGridConfig {
+  cellSize: number
+  cursorCooldownMs: number
+  cursorStickThreshold: number
+  edgeMargin: number
+  clearance: number
+  cameraViewMargin: number
+  cursorFollowRate: number
+  ringColors: { valid: string; invalid: string; occupied: string }
+  ghostOpacity: number
+}
+
+export interface DecorationsFile {
+  grid: DecorationGridConfig
+  items: DecorationDef[]
+}
+
+export interface PlacedDecoration {
+  uid: string
+  id: string
+  gridX: number
+  gridZ: number
+  rotationY: number
+}
+
+export type CellStatus = 'valid' | 'invalid' | 'occupied' | 'noStock'

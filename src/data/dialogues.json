@@ -47,6 +47,10 @@
     "island2Soon": "A Ilhota 2 ainda está adormecida. Em breve.",
     "notEnoughCoins": "Moedas insuficientes.",
     "seedBought": "+1 semente de {crop}",
-    "binDeposit": "{crop} na caixa · rende +{value} ao dormir"
+    "binDeposit": "{crop} na caixa · rende +{value} ao dormir",
+    "decorPlaced": "{item} colocado",
+    "decorRemoved": "{item} guardado",
+    "decorNoStock": "Sem estoque desse item.",
+    "decorBlocked": "Não dá para decorar aqui."
   }
 }

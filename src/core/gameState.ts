@@ -1,9 +1,12 @@
 import { create } from 'zustand'
 import { config, GATE_AQUEDUCT_1, islands } from './config'
-import { cropsData, getCrop, getNotice, getNote, getNpc } from './data'
+import { cropsData, decorationsData, getCrop, getDecoration, getNotice, getNote, getNpc } from './data'
+import { evaluateCell, findPlacedAt, findStartCell } from './decorationGrid'
 import { dayClock, phaseLabelAt, resetDayClock } from './lighting'
 import { NO_GATES } from './physics'
 import type { GateSet } from './physics'
+import { playerTransform } from './playerTransform'
+import type { CellStatus, PlacedDecoration } from './types'
 
 export type PlantStage = 0 | 1 | 2
 
@@ -12,6 +15,8 @@ export type GateStep = 0 | 1 | 2 | 3
 export type FountainLevel = 0 | 1 | 2 | 3
 
 export const MATURE_STAGE: PlantStage = 2
+
+const QUARTER_TURN = Math.PI / 2
 
 export const SEED_SELLER_ID = 'seed_seller'
 
@@ -88,6 +93,12 @@ export interface GameStore {
   sellIndex: number
   selectedSeed: string | null
   dayPhase: string
+  isDecorating: boolean
+  decorationInventory: Record<string, number>
+  placedDecorations: PlacedDecoration[]
+  selectedDecorationId: string
+  decorationCursor: { gridX: number; gridZ: number }
+  decorationRotation: number
   plant: (plotId: number) => boolean
   water: (plotId: number) => boolean
   harvest: (plotId: number) => string | null
@@ -110,6 +121,14 @@ export interface GameStore {
   closeSummary: () => void
   setSleeping: (value: boolean) => void
   showNotice: (text: string) => void
+  toggleDecorateMode: () => void
+  exitDecorateMode: () => void
+  selectNextDecoration: () => void
+  selectPrevDecoration: () => void
+  setDecorationCursor: (gridX: number, gridZ: number) => void
+  rotateDecorationPreview: () => void
+  placeDecoration: (gridX: number, gridZ: number, rotationY: number) => boolean
+  removeDecorationAt: (gridX: number, gridZ: number) => string | null
 }
 
 function createPlots(): Plot[] {
@@ -127,6 +146,42 @@ function createSeeds(): Record<string, number> {
   const seeds: Record<string, number> = {}
   for (const crop of cropsData.crops) seeds[crop.id] = crop.startingSeeds
   return seeds
+}
+
+function createDecorationInventory(): Record<string, number> {
+  const inventory: Record<string, number> = {}
+  for (const item of decorationsData.items) inventory[item.id] = item.initialStock
+  return inventory
+}
+
+function snapQuarterTurns(angle: number): number {
+  const quarters = ((Math.round(angle / QUARTER_TURN) % 4) + 4) % 4
+  return quarters * QUARTER_TURN
+}
+
+function stepDecoration(currentId: string, direction: 1 | -1): string {
+  const items = decorationsData.items
+  const index = items.findIndex((item) => item.id === currentId)
+  const next = items[(index + direction + items.length) % items.length]
+  return next ? next.id : currentId
+}
+
+export function decorationCellStatus(
+  state: Pick<
+    GameStore,
+    'decorationCursor' | 'placedDecorations' | 'decorationInventory' | 'selectedDecorationId'
+  >,
+): CellStatus {
+  const def = getDecoration(state.selectedDecorationId)
+  return evaluateCell(
+    state.decorationCursor.gridX,
+    state.decorationCursor.gridZ,
+    state.placedDecorations,
+    state.decorationInventory[def.id] ?? 0,
+    def,
+    playerTransform.x,
+    playerTransform.z,
+  )
 }
 
 function stageFor(daysWatered: number, growthDays: number): PlantStage {
@@ -201,6 +256,7 @@ function selectLines(npcId: string, flags: GameFlags): readonly string[] {
 
 let noticeTimer: number | undefined
 let noticeSequence = 0
+let decorationSequence = 0
 
 export const useGameStore = create<GameStore>()((set, get) => ({
   day: 1,
@@ -227,6 +283,12 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   sellIndex: 0,
   selectedSeed: pickSeedCrop(createSeeds()),
   dayPhase: phaseLabelAt(dayClock.time),
+  isDecorating: false,
+  decorationInventory: createDecorationInventory(),
+  placedDecorations: [],
+  selectedDecorationId: decorationsData.items[0]?.id ?? '',
+  decorationCursor: { gridX: 0, gridZ: 0 },
+  decorationRotation: 0,
 
   plant: (plotId) => {
     const state = get()
@@ -445,5 +507,92 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     noticeSequence += 1
     set({ notice: { id: noticeSequence, text } })
     noticeTimer = window.setTimeout(() => set({ notice: null }), config.hud.noticeMs)
+  },
+
+  toggleDecorateMode: () => {
+    const state = get()
+    if (state.isDecorating) {
+      get().exitDecorateMode()
+      return
+    }
+    if (isInputLocked(state)) return
+    const def = getDecoration(state.selectedDecorationId)
+    const cell = findStartCell(
+      playerTransform.x,
+      playerTransform.z,
+      playerTransform.heading,
+      state.placedDecorations,
+      def,
+    )
+    set({ isDecorating: true, decorationCursor: cell })
+  },
+
+  exitDecorateMode: () => {
+    if (get().isDecorating) set({ isDecorating: false })
+  },
+
+  selectNextDecoration: () => {
+    const state = get()
+    set({ selectedDecorationId: stepDecoration(state.selectedDecorationId, 1) })
+  },
+
+  selectPrevDecoration: () => {
+    const state = get()
+    set({ selectedDecorationId: stepDecoration(state.selectedDecorationId, -1) })
+  },
+
+  setDecorationCursor: (gridX, gridZ) => {
+    const current = get().decorationCursor
+    if (current.gridX === gridX && current.gridZ === gridZ) return
+    set({ decorationCursor: { gridX, gridZ } })
+  },
+
+  rotateDecorationPreview: () => {
+    set({ decorationRotation: get().decorationRotation + QUARTER_TURN })
+  },
+
+  placeDecoration: (gridX, gridZ, rotationY) => {
+    const state = get()
+    const def = getDecoration(state.selectedDecorationId)
+    const stock = state.decorationInventory[def.id] ?? 0
+    const status = evaluateCell(
+      gridX,
+      gridZ,
+      state.placedDecorations,
+      stock,
+      def,
+      playerTransform.x,
+      playerTransform.z,
+    )
+    if (status !== 'valid') return false
+    decorationSequence += 1
+    set({
+      decorationInventory: { ...state.decorationInventory, [def.id]: stock - 1 },
+      placedDecorations: [
+        ...state.placedDecorations,
+        {
+          uid: `deco-${decorationSequence}`,
+          id: def.id,
+          gridX,
+          gridZ,
+          rotationY: snapQuarterTurns(rotationY),
+        },
+      ],
+    })
+    return true
+  },
+
+  removeDecorationAt: (gridX, gridZ) => {
+    const state = get()
+    const target = findPlacedAt(state.placedDecorations, gridX, gridZ)
+    if (!target) return null
+    set({
+      placedDecorations: state.placedDecorations.filter((item) => item.uid !== target.uid),
+      decorationInventory: {
+        ...state.decorationInventory,
+        [target.id]: (state.decorationInventory[target.id] ?? 0) + 1,
+      },
+    })
+    return target.id
   },
 }))

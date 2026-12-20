@@ -2,12 +2,14 @@ import { Canvas } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { Group } from 'three'
 import { config } from '../core/config'
+import { DecorationMode } from './DecorationMode'
 import { DioramaCamera } from './DioramaCamera'
 import { Fireflies } from './Fireflies'
 import { InteractionSystem } from './InteractionSystem'
 import { Island } from './Island'
 import { Lanterns } from './Lanterns'
 import { Lighting } from './Lighting'
+import { PlacedDecorations } from './PlacedDecorations'
 import { Player } from './Player'
 import { Sea } from './Sea'
 
@@ -23,7 +25,9 @@ function WorldContents() {
       <Island />
       <Lanterns />
       <Fireflies />
+      <PlacedDecorations />
       <Player playerRef={playerRef} />
+      <DecorationMode />
       <InteractionSystem />
       <DioramaCamera targetRef={playerRef} />
     </>
