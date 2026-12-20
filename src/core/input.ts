@@ -34,6 +34,15 @@ const PAD_BUTTONS: Record<ActionName, number> = {
   pause: 9,
 }
 
+const PAD_DPAD_UP = 12
+const PAD_DPAD_DOWN = 13
+const PAD_DPAD_LEFT = 14
+const PAD_DPAD_RIGHT = 15
+
+const NAV_THRESHOLD = 0.55
+const NAV_REPEAT_MS = 200
+const NAV_MIN_GAP_MS = 90
+
 const PAD_AXIS_X = 0
 const PAD_AXIS_Y = 1
 
@@ -87,6 +96,10 @@ export function createInputSystem(deadzone: number): InputSystem {
   const pendingActions: ActionName[] = []
   const previousPadButtons = new Map<ActionName, boolean>()
   const padVector: Vec2 = { x: 0, y: 0 }
+  let navDx = 0
+  let navDy = 0
+  let navRepeatAt = 0
+  let navMinAt = 0
 
   const emit = (event: InputEvent): void => {
     listeners.forEach((listener) => listener(event))
@@ -149,6 +162,18 @@ export function createInputSystem(deadzone: number): InputSystem {
       applyRadialDeadzone(rawX, rawY, deadzone, padVector)
       if (padVector.x !== 0 || padVector.y !== 0) padActive = true
 
+      let dpadX = 0
+      let dpadY = 0
+      if (pad.buttons[PAD_DPAD_RIGHT]?.pressed) dpadX += 1
+      if (pad.buttons[PAD_DPAD_LEFT]?.pressed) dpadX -= 1
+      if (pad.buttons[PAD_DPAD_UP]?.pressed) dpadY += 1
+      if (pad.buttons[PAD_DPAD_DOWN]?.pressed) dpadY -= 1
+      if (dpadX !== 0 || dpadY !== 0) {
+        padVector.x += dpadX
+        padVector.y += dpadY
+        padActive = true
+      }
+
       for (const name of ACTION_NAMES) {
         const down = pad.buttons[PAD_BUTTONS[name]]?.pressed ?? false
         const wasDown = previousPadButtons.get(name) ?? false
@@ -173,6 +198,30 @@ export function createInputSystem(deadzone: number): InputSystem {
     }
     state.move.x = moveX
     state.move.y = moveY
+
+    let wantDx = 0
+    let wantDy = 0
+    if (Math.abs(moveX) >= Math.abs(moveY)) {
+      if (moveX > NAV_THRESHOLD) wantDx = 1
+      else if (moveX < -NAV_THRESHOLD) wantDx = -1
+    } else if (moveY > NAV_THRESHOLD) wantDy = -1
+    else if (moveY < -NAV_THRESHOLD) wantDy = 1
+
+    if (wantDx === 0 && wantDy === 0) {
+      navDx = 0
+      navDy = 0
+    } else {
+      const now = performance.now()
+      const changed = wantDx !== navDx || wantDy !== navDy
+      const ready = changed ? now >= navMinAt : now >= navRepeatAt
+      if (ready) {
+        navDx = wantDx
+        navDy = wantDy
+        navRepeatAt = now + NAV_REPEAT_MS
+        navMinAt = now + NAV_MIN_GAP_MS
+        emit({ type: 'nav', dx: wantDx, dy: wantDy })
+      }
+    }
 
     for (const action of pendingActions) {
       pressed.add(action)

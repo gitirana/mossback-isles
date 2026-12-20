@@ -55,6 +55,7 @@ export interface GameFlags {
 export interface ShippingBin {
   items: number
   value: number
+  byCrop: Record<string, number>
 }
 
 export interface Notice {
@@ -68,6 +69,7 @@ export interface GameStore {
   seeds: Record<string, number>
   harvested: number
   harvestedValue: number
+  harvestedByCrop: Record<string, number>
   shippingBin: ShippingBin
   plots: Plot[]
   activeDialogue: ActiveDialogue | null
@@ -82,12 +84,14 @@ export interface GameStore {
   readNote1: boolean
   shopOpen: boolean
   shopIndex: number
+  sellOpen: boolean
+  sellIndex: number
   selectedSeed: string | null
   dayPhase: string
   plant: (plotId: number) => boolean
   water: (plotId: number) => boolean
   harvest: (plotId: number) => string | null
-  depositHarvest: () => number
+  depositCrop: (cropId: string) => boolean
   sleep: () => void
   rotateGate: () => void
   buySeed: (cropId: string) => boolean
@@ -95,7 +99,9 @@ export interface GameStore {
   closeNote: () => void
   openShop: () => void
   closeShop: () => void
-  moveShopCursor: (direction: 1 | -1) => void
+  openSell: () => void
+  closeSell: () => void
+  moveMenuCursor: (dx: number, dy: number) => void
   cycleSeed: (direction: 1 | -1) => void
   setDayPhase: (label: string) => void
   openDialogue: (npcId: string) => void
@@ -151,6 +157,21 @@ export function resolveSeed(state: Pick<GameStore, 'seeds' | 'selectedSeed'>): s
   return pickSeedCrop(state.seeds)
 }
 
+export const MENU_COLUMNS = 2
+
+export function sellableCropIds(state: Pick<GameStore, 'harvestedByCrop'>): string[] {
+  return cropsData.crops.filter((crop) => (state.harvestedByCrop[crop.id] ?? 0) > 0).map((crop) => crop.id)
+}
+
+function stepGrid(index: number, total: number, dx: number, dy: number): number {
+  if (total <= 0) return 0
+  const rows = Math.ceil(total / MENU_COLUMNS)
+  const col = Math.min(Math.max((index % MENU_COLUMNS) + dx, 0), MENU_COLUMNS - 1)
+  const row = Math.min(Math.max(Math.floor(index / MENU_COLUMNS) + dy, 0), rows - 1)
+  const next = row * MENU_COLUMNS + col
+  return next < total ? next : index
+}
+
 export function totalSeeds(seeds: Record<string, number>): number {
   return Object.values(seeds).reduce((sum, amount) => sum + amount, 0)
 }
@@ -160,6 +181,7 @@ export function isInputLocked(state: GameStore): boolean {
     state.activeDialogue !== null ||
     state.activeNote !== null ||
     state.shopOpen ||
+    state.sellOpen ||
     state.daySummary !== null ||
     state.sleeping
   )
@@ -186,7 +208,8 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   seeds: createSeeds(),
   harvested: 0,
   harvestedValue: 0,
-  shippingBin: { items: 0, value: 0 },
+  harvestedByCrop: {},
+  shippingBin: { items: 0, value: 0, byCrop: {} },
   plots: createPlots(),
   activeDialogue: null,
   activeNote: null,
@@ -200,6 +223,8 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   readNote1: false,
   shopOpen: false,
   shopIndex: 0,
+  sellOpen: false,
+  sellIndex: 0,
   selectedSeed: pickSeedCrop(createSeeds()),
   dayPhase: phaseLabelAt(dayClock.time),
 
@@ -239,6 +264,10 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     set({
       harvested: state.harvested + 1,
       harvestedValue: state.harvestedValue + crop.sellPrice,
+      harvestedByCrop: {
+        ...state.harvestedByCrop,
+        [crop.id]: (state.harvestedByCrop[crop.id] ?? 0) + 1,
+      },
       plots: replacePlot(state.plots, plotId, {
         ...plot,
         cropId: null,
@@ -250,19 +279,28 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     return crop.id
   },
 
-  depositHarvest: () => {
+  depositCrop: (cropId) => {
     const state = get()
-    if (state.harvested <= 0) return 0
-    const amount = state.harvested
+    const available = state.harvestedByCrop[cropId] ?? 0
+    if (available <= 0) return false
+    const crop = getCrop(cropId)
+    const harvestedByCrop = { ...state.harvestedByCrop, [cropId]: available - 1 }
+    const remaining = sellableCropIds({ harvestedByCrop })
     set({
-      harvested: 0,
-      harvestedValue: 0,
+      harvested: Math.max(state.harvested - 1, 0),
+      harvestedValue: Math.max(state.harvestedValue - crop.sellPrice, 0),
+      harvestedByCrop,
       shippingBin: {
-        items: state.shippingBin.items + amount,
-        value: state.shippingBin.value + state.harvestedValue,
+        items: state.shippingBin.items + 1,
+        value: state.shippingBin.value + crop.sellPrice,
+        byCrop: {
+          ...state.shippingBin.byCrop,
+          [cropId]: (state.shippingBin.byCrop[cropId] ?? 0) + 1,
+        },
       },
+      sellIndex: Math.min(state.sellIndex, Math.max(remaining.length - 1, 0)),
     })
-    return amount
+    return true
   },
 
   sleep: () => {
@@ -289,7 +327,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
       day: state.day + 1,
       coins: state.coins + coinsEarned,
       plots,
-      shippingBin: { items: 0, value: 0 },
+      shippingBin: { items: 0, value: 0, byCrop: {} },
       daySummary: { dayEnded: state.day, itemsSold, coinsEarned },
       flags: { ...state.flags, totalSold: state.flags.totalSold + itemsSold },
     })
@@ -339,10 +377,21 @@ export const useGameStore = create<GameStore>()((set, get) => ({
 
   closeShop: () => set({ shopOpen: false }),
 
-  moveShopCursor: (direction) => {
-    const total = cropsData.crops.length
-    if (total === 0) return
-    set({ shopIndex: (get().shopIndex + direction + total) % total })
+  openSell: () => set({ sellOpen: true, sellIndex: 0 }),
+
+  closeSell: () => set({ sellOpen: false }),
+
+  moveMenuCursor: (dx, dy) => {
+    const state = get()
+    if (state.shopOpen) {
+      const next = stepGrid(state.shopIndex, cropsData.crops.length, dx, dy)
+      if (next !== state.shopIndex) set({ shopIndex: next })
+      return
+    }
+    if (state.sellOpen) {
+      const next = stepGrid(state.sellIndex, sellableCropIds(state).length, dx, dy)
+      if (next !== state.sellIndex) set({ sellIndex: next })
+    }
   },
 
   cycleSeed: (direction) => {

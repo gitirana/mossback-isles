@@ -6,6 +6,7 @@ import { FadeOverlay } from './ui/FadeOverlay'
 import { Hud } from './ui/Hud'
 import { InteractionPrompt } from './ui/InteractionPrompt'
 import { NoteModal } from './ui/NoteModal'
+import { SellModal } from './ui/SellModal'
 import { ShopModal } from './ui/ShopModal'
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
       <DaySummaryCard />
       <NoteModal />
       <ShopModal />
+      <SellModal />
     </>
   )
 }

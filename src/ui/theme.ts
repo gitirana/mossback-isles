@@ -20,14 +20,15 @@ export const keyCapStyle: CSSProperties = {
   alignItems: 'center',
   justifyContent: 'center',
   minWidth: 22,
-  height: 22,
-  padding: '0 5px',
+  height: 24,
+  padding: '0 6px',
   boxSizing: 'border-box',
-  borderRadius: 999,
+  borderRadius: 7,
   background: colors.uiAccent,
   color: colors.uiText,
   fontWeight: 700,
   fontSize: 12,
+  borderBottom: '3px solid #B8566A',
 }
 
 export const SERIF_FONT = 'Georgia, "Times New Roman", serif'

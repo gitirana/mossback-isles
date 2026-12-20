@@ -1,6 +1,6 @@
 import { config, getIslandBox, islands, plotLayout } from './config'
 import { cropsData, getCrop, getNotice } from './data'
-import { isInputLocked, pickSeedCrop, SEED_SELLER_ID, useGameStore } from './gameState'
+import { isInputLocked, pickSeedCrop, sellableCropIds, SEED_SELLER_ID, useGameStore } from './gameState'
 import type { GameStore } from './gameState'
 import { input } from './input'
 import { playerTransform } from './playerTransform'
@@ -22,7 +22,6 @@ export type ActionId =
   | 'harvest'
   | 'sleep'
   | 'sell'
-  | 'sellEmpty'
   | 'talk'
   | 'rotateGate'
   | 'readNote'
@@ -45,6 +44,7 @@ export interface Interactable {
 
 export interface FocusInfo {
   id: string
+  action: ActionId
   label: string
   x: number
   y: number
@@ -62,7 +62,6 @@ const ACTION_LABEL: Record<ActionId, string> = {
   harvest: 'Colher',
   sleep: 'Dormir',
   sell: 'Vender',
-  sellEmpty: 'Vender (vazio)',
   talk: 'Falar',
   rotateGate: 'Girar comporta',
   readNote: 'Ler bilhete',
@@ -221,7 +220,7 @@ function resolveAction(target: Interactable, state: GameStore): ActionId | null 
     case 'door':
       return 'sleep'
     case 'bin':
-      return state.harvested > 0 ? 'sell' : 'sellEmpty'
+      return 'sell'
     case 'boatman':
       return 'talk'
     case 'gate':
@@ -292,6 +291,7 @@ export function updateFocus(): void {
     candidate && nextLabel
       ? {
           id: candidate.interactable.id,
+          action: candidate.action,
           label: nextLabel,
           x: candidate.interactable.x,
           y: island.groundY + candidate.interactable.indicatorHeight,
@@ -331,17 +331,8 @@ function runAction(candidate: FocusCandidate): void {
       if (cropId) store.showNotice(`+1 ${getCrop(cropId).name}`)
       break
     }
-    case 'sell': {
-      const amount = store.depositHarvest()
-      if (amount > 0) {
-        store.showNotice(
-          `${amount} ${amount === 1 ? 'colheita deixada' : 'colheitas deixadas'} na caixa. O pagamento chega quando você dormir.`,
-        )
-      }
-      break
-    }
-    case 'sellEmpty':
-      store.showNotice('Nada para vender ainda. Colha algo primeiro.')
+    case 'sell':
+      store.openSell()
       break
     case 'sleep':
       beginSleep()
@@ -373,6 +364,17 @@ function buySelectedSeed(): void {
   else store.showNotice(getNotice('notEnoughCoins'))
 }
 
+function depositSelectedCrop(): void {
+  const store = useGameStore.getState()
+  const ids = sellableCropIds(store)
+  const id = ids[Math.min(store.sellIndex, ids.length - 1)]
+  if (id === undefined) return
+  const crop = getCrop(id)
+  if (store.depositCrop(id)) {
+    store.showNotice(getNotice('binDeposit', { crop: crop.name, value: String(crop.sellPrice) }))
+  }
+}
+
 function handleAction(action: 'interact' | 'cancel'): void {
   const state = useGameStore.getState()
   if (state.sleeping) return
@@ -390,6 +392,11 @@ function handleAction(action: 'interact' | 'cancel'): void {
     else state.closeShop()
     return
   }
+  if (state.sellOpen) {
+    if (action === 'interact') depositSelectedCrop()
+    else state.closeSell()
+    return
+  }
   if (state.activeDialogue) {
     if (action === 'interact') state.advanceDialogue()
     else state.closeDialogue()
@@ -403,16 +410,23 @@ function handleAction(action: 'interact' | 'cancel'): void {
 
 function handleCycle(direction: 1 | -1): void {
   const state = useGameStore.getState()
-  if (state.shopOpen) {
-    state.moveShopCursor(direction)
-    return
-  }
   if (isInputLocked(state)) return
   state.cycleSeed(direction)
 }
 
+function handleNav(dx: number, dy: number): void {
+  const state = useGameStore.getState()
+  if (state.sleeping || state.daySummary) return
+  if (state.shopOpen || state.sellOpen) state.moveMenuCursor(dx, dy)
+}
+
 export function attachInteractionController(): () => void {
   return input.subscribe((event) => {
+    if (event.type === 'nav') {
+      const { dx, dy } = event
+      queueMicrotask(() => handleNav(dx, dy))
+      return
+    }
     if (event.type !== 'action') return
     if (event.action === 'cycle_prev' || event.action === 'cycle_next') {
       const direction = event.action === 'cycle_next' ? 1 : -1

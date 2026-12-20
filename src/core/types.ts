@@ -26,6 +26,7 @@ export interface InputState {
 
 export type InputEvent =
   | { type: 'action'; action: ActionName }
+  | { type: 'nav'; dx: number; dy: number }
   | { type: 'device'; device: InputDevice }
 
 export type InputListener = (event: InputEvent) => void
@@ -327,6 +328,7 @@ export interface LanternConfig {
   poleHeight: number
   globeRadius: number
   emissiveMax: number
+  colliderRadius: number
   lightMax: number
   lightDistance: number
   lightDecay: number
@@ -348,12 +350,18 @@ export interface TurtleConfig {
   x: number
   z: number
   yaw: number
+  scale: number
   shellColor: string
   bandColor: string
   mossColor: string
   sproutColor: string
   skinColor: string
   eyeColor: string
+  cushionColor: string
+  cushionRadius: number
+  cushionHeight: number
+  glowColor: string
+  glowMax: number
 }
 
 export interface LightingFile {

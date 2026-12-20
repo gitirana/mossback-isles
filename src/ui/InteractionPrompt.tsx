@@ -1,11 +1,13 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
-import { config } from '../core/config'
 import { focusStore, indicatorAnchor } from '../core/interaction'
+import { ActionIcon } from './ActionIcon'
 import { keyCapStyle, SANS_FONT } from './theme'
 import { interactGlyph, useInputDevice } from './useInputDevice'
 
-const { colors } = config
+const BALLOON_BG = '#FAF3E6'
+const BALLOON_BORDER = '#A66C3E'
+const TAIL_SIZE = 10
 
 const anchorStyle: CSSProperties = {
   position: 'fixed',
@@ -18,21 +20,48 @@ const anchorStyle: CSSProperties = {
   zIndex: 30,
 }
 
-const pillStyle: CSSProperties = {
+const popStyle: CSSProperties = {
+  transformOrigin: '50% 100%',
+  animation: 'balloon-pop 220ms cubic-bezier(0.2, 1.4, 0.4, 1) both',
+}
+
+const bobStyle: CSSProperties = {
+  position: 'relative',
+  marginBottom: TAIL_SIZE,
+  animation: 'balloon-bob 1.8s ease-in-out 220ms infinite',
+}
+
+const balloonStyle: CSSProperties = {
+  position: 'relative',
   display: 'flex',
   alignItems: 'center',
-  gap: 6,
-  padding: '3px 12px 3px 4px',
+  gap: 7,
+  padding: '5px 13px 5px 6px',
   borderRadius: 999,
-  background: colors.uiBackground,
-  color: colors.uiText,
-  border: `2px solid ${colors.uiAccent}`,
+  background: BALLOON_BG,
+  color: '#3A2C25',
+  border: `2.5px solid ${BALLOON_BORDER}`,
   fontFamily: SANS_FONT,
-  fontSize: 13,
-  fontWeight: 600,
+  fontSize: 14,
+  fontWeight: 700,
   whiteSpace: 'nowrap',
   userSelect: 'none',
-  boxShadow: '0 2px 0 rgba(58, 44, 37, 0.25)',
+  boxShadow: '0 3px 0 rgba(58, 44, 37, 0.18), 0 6px 14px rgba(58, 44, 37, 0.25)',
+}
+
+const tailStyle: CSSProperties = {
+  position: 'absolute',
+  left: '50%',
+  bottom: -TAIL_SIZE / 2 - 3,
+  width: TAIL_SIZE,
+  height: TAIL_SIZE,
+  marginLeft: -TAIL_SIZE / 2,
+  background: BALLOON_BG,
+  borderRight: `2.5px solid ${BALLOON_BORDER}`,
+  borderBottom: `2.5px solid ${BALLOON_BORDER}`,
+  borderBottomRightRadius: 3,
+  transform: 'rotate(45deg)',
+  boxSizing: 'border-box',
 }
 
 export function InteractionPrompt() {
@@ -45,9 +74,15 @@ export function InteractionPrompt() {
   return (
     <div ref={attach} style={anchorStyle}>
       {focus && (
-        <div style={pillStyle}>
-          <span style={keyCapStyle}>{interactGlyph(device)}</span>
-          <span>{focus.label}</span>
+        <div key={`${focus.id}-${focus.action}`} style={popStyle}>
+          <div className="balloon-bob" style={bobStyle}>
+            <div style={balloonStyle}>
+              <span style={keyCapStyle}>{interactGlyph(device)}</span>
+              <ActionIcon action={focus.action} size={20} />
+              <span>{focus.label}</span>
+            </div>
+            <span style={tailStyle} />
+          </div>
         </div>
       )}
     </div>

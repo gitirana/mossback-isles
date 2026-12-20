@@ -31,3 +31,11 @@ export function cyclePrevGlyph(device: InputDevice): string {
 export function cycleNextGlyph(device: InputDevice): string {
   return device === 'gamepad' ? 'R1' : 'R'
 }
+
+export function navGlyph(device: InputDevice): string {
+  return device === 'gamepad' ? '✥' : '↑↓←→'
+}
+
+export function navLabel(device: InputDevice): string {
+  return device === 'gamepad' ? 'analógico / D-pad' : 'WASD / setas'
+}

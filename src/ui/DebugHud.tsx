@@ -40,6 +40,7 @@ export function DebugHud() {
         setDevice(event.device)
         return
       }
+      if (event.type !== 'action') return
       setAction(event.action)
       window.clearTimeout(timer)
       timer = window.setTimeout(() => setAction(null), hud.actionDisplayMs)

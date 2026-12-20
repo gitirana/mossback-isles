@@ -1,5 +1,6 @@
 import raw from '../data/config.json'
 import rawIslands from '../data/islands.json'
+import rawLighting from '../data/lighting.json'
 import type {
   BoxCollider,
   CircleCollider,
@@ -36,9 +37,18 @@ const areas: WalkableArea[] = [
   },
 ]
 
+const lanternColliders: CircleCollider[] = rawLighting.lantern.items.map((item) => ({
+  id: `lantern-${item.id}`,
+  kind: 'lantern',
+  x: item.x,
+  z: item.z,
+  r: rawLighting.lantern.colliderRadius,
+  h: rawLighting.lantern.poleHeight,
+}))
+
 export const walkableWorld: WalkableWorld = {
   areas,
-  circles: [...config.colliders.circles, ...islands.colliders.circles],
+  circles: [...config.colliders.circles, ...islands.colliders.circles, ...lanternColliders],
   boxes: [...config.colliders.boxes, ...islands.colliders.boxes],
 }
 
