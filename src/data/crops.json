@@ -6,6 +6,7 @@
       "name": "Tomate-cereja",
       "growthDays": 2,
       "sellPrice": 15,
+      "buyPrice": 8,
       "startingSeeds": 6,
       "colors": {
         "seed": "#D9B58C",

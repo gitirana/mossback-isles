@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import type { RefObject } from 'react'
 import type { Group } from 'three'
 import { config, walkableWorld } from '../core/config'
-import { useGameStore, isInputLocked } from '../core/gameState'
+import { isInputLocked, openGates, useGameStore } from '../core/gameState'
 import { input } from '../core/input'
 import {
   dampAngle,
@@ -48,7 +48,8 @@ export function Player({ playerRef }: PlayerProps) {
     const tgt = target.current
     const nxt = next.current
 
-    const locked = isInputLocked(useGameStore.getState())
+    const state = useGameStore.getState()
+    const locked = isInputLocked(state)
     inputToWorld(locked ? NO_MOVE : input.state.move, cameraYaw, dir)
     tgt.x = dir.x * player.maxSpeed
     tgt.z = dir.z * player.maxSpeed
@@ -64,7 +65,7 @@ export function Player({ playerRef }: PlayerProps) {
 
     nxt.x = pos.x + vel.x * dt
     nxt.z = pos.z + vel.z * dt
-    resolveCollisions(nxt, player.radius, walkableWorld)
+    resolveCollisions(nxt, player.radius, walkableWorld, openGates(state))
 
     vel.x = (nxt.x - pos.x) / dt
     vel.z = (nxt.z - pos.z) / dt

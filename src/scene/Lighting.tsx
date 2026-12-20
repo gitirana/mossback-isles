@@ -22,7 +22,7 @@ export function Lighting() {
         shadow-camera-top={shadowExtent}
         shadow-camera-bottom={-shadowExtent}
         shadow-camera-near={1}
-        shadow-camera-far={90}
+        shadow-camera-far={130}
       />
     </>
   )

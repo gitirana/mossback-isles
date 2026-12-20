@@ -1,7 +1,13 @@
-import type { BoxCollider, CircleCollider, Planar, RectArea, Vec2, WalkableWorld } from './types'
+import type { BoxCollider, CircleCollider, Planar, Vec2, WalkableArea, WalkableWorld } from './types'
 
 const EPSILON = 1e-6
 const RESOLVE_ITERATIONS = 4
+
+export type GateSet = ReadonlySet<string>
+
+export const NO_GATES: GateSet = new Set<string>()
+
+const nearestPoint: Planar = { x: 0, z: 0 }
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max)
@@ -85,48 +91,73 @@ function pushOutOfBox(pos: Planar, radius: number, box: BoxCollider): void {
   else pos.z = box.z + halfD + radius
 }
 
-function shrinkRect(rect: RectArea, radius: number) {
-  return {
-    minX: rect.x - rect.w / 2 + radius,
-    maxX: rect.x + rect.w / 2 - radius,
-    minZ: rect.z - rect.d / 2 + radius,
-    maxZ: rect.z + rect.d / 2 - radius,
+function isOpen(gate: string | undefined, gates: GateSet): boolean {
+  return gate === undefined || gates.has(gate)
+}
+
+function nearestInArea(pos: Planar, radius: number, area: WalkableArea, out: Planar): number {
+  if (area.kind === 'circle') {
+    const limit = Math.max(area.r - radius, 0)
+    const dx = pos.x - area.x
+    const dz = pos.z - area.z
+    const distance = Math.hypot(dx, dz)
+    if (distance <= limit) {
+      out.x = pos.x
+      out.z = pos.z
+      return 0
+    }
+    const scale = distance > EPSILON ? limit / distance : 0
+    out.x = area.x + dx * scale
+    out.z = area.z + dz * scale
+    return distance - limit
+  }
+  const minX = area.x - area.w / 2 + radius
+  const maxX = area.x + area.w / 2 - radius
+  const minZ = area.z - area.d / 2 + radius
+  const maxZ = area.z + area.d / 2 - radius
+  out.x = clamp(pos.x, minX, maxX)
+  out.z = clamp(pos.z, minZ, maxZ)
+  return Math.hypot(pos.x - out.x, pos.z - out.z)
+}
+
+function constrainToWalkable(
+  pos: Planar,
+  radius: number,
+  world: WalkableWorld,
+  gates: GateSet,
+): void {
+  let bestDistance = Number.POSITIVE_INFINITY
+  let bestX = pos.x
+  let bestZ = pos.z
+  for (const area of world.areas) {
+    if (!isOpen(area.gate, gates)) continue
+    const distance = nearestInArea(pos, radius, area, nearestPoint)
+    if (distance <= 0) return
+    if (distance < bestDistance) {
+      bestDistance = distance
+      bestX = nearestPoint.x
+      bestZ = nearestPoint.z
+    }
+  }
+  if (bestDistance < Number.POSITIVE_INFINITY) {
+    pos.x = bestX
+    pos.z = bestZ
   }
 }
 
-function constrainToWalkable(pos: Planar, radius: number, world: WalkableWorld): void {
-  const limit = world.islandRadius - radius
-  const fromCenter = Math.hypot(pos.x, pos.z)
-  const insideIsland = fromCenter <= limit
-
-  const rect = shrinkRect(world.pier, radius)
-  const insidePier =
-    pos.x >= rect.minX && pos.x <= rect.maxX && pos.z >= rect.minZ && pos.z <= rect.maxZ
-
-  if (insideIsland || insidePier) return
-
-  const scale = fromCenter > EPSILON ? limit / fromCenter : 0
-  const islandX = pos.x * scale
-  const islandZ = pos.z * scale
-  const pierX = clamp(pos.x, rect.minX, rect.maxX)
-  const pierZ = clamp(pos.z, rect.minZ, rect.maxZ)
-
-  const islandDistance = Math.hypot(pos.x - islandX, pos.z - islandZ)
-  const pierDistance = Math.hypot(pos.x - pierX, pos.z - pierZ)
-
-  if (islandDistance <= pierDistance) {
-    pos.x = islandX
-    pos.z = islandZ
-  } else {
-    pos.x = pierX
-    pos.z = pierZ
-  }
-}
-
-export function resolveCollisions(pos: Planar, radius: number, world: WalkableWorld): void {
+export function resolveCollisions(
+  pos: Planar,
+  radius: number,
+  world: WalkableWorld,
+  gates: GateSet = NO_GATES,
+): void {
   for (let i = 0; i < RESOLVE_ITERATIONS; i += 1) {
-    for (const circle of world.circles) pushOutOfCircle(pos, radius, circle)
-    for (const box of world.boxes) pushOutOfBox(pos, radius, box)
-    constrainToWalkable(pos, radius, world)
+    for (const circle of world.circles) {
+      if (isOpen(circle.gate, gates)) pushOutOfCircle(pos, radius, circle)
+    }
+    for (const box of world.boxes) {
+      if (isOpen(box.gate, gates)) pushOutOfBox(pos, radius, box)
+    }
+    constrainToWalkable(pos, radius, world, gates)
   }
 }

@@ -1,6 +1,6 @@
 import rawCrops from '../data/crops.json'
 import rawDialogues from '../data/dialogues.json'
-import type { CropDef, CropsFile, DialoguesFile, NpcDialogues } from './types'
+import type { CropDef, CropsFile, DialoguesFile, NoteDef, NpcDialogues } from './types'
 
 export const cropsData: CropsFile = rawCrops
 export const dialoguesData: DialoguesFile = rawDialogues
@@ -15,4 +15,13 @@ export function getCrop(id: string): CropDef {
 
 export function getNpc(id: string): NpcDialogues | null {
   return dialoguesData.npcs[id] ?? null
+}
+
+export function getNote(id: string): NoteDef | null {
+  return dialoguesData.notes[id] ?? null
+}
+
+export function getNotice(key: string, vars: Record<string, string> = {}): string {
+  const template = dialoguesData.notices[key] ?? ''
+  return template.replace(/\{(\w+)\}/g, (_match, name: string) => vars[name] ?? '')
 }

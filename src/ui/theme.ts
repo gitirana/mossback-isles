@@ -29,3 +29,5 @@ export const keyCapStyle: CSSProperties = {
   fontWeight: 700,
   fontSize: 12,
 }
+
+export const SERIF_FONT = 'Georgia, "Times New Roman", serif'

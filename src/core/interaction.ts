@@ -1,14 +1,33 @@
-import { config, plotLayout } from './config'
-import { getCrop } from './data'
-import { isInputLocked, pickSeedCrop, useGameStore } from './gameState'
+import { config, getIslandBox, islands, plotLayout } from './config'
+import { cropsData, getCrop, getNotice } from './data'
+import { isInputLocked, pickSeedCrop, SEED_SELLER_ID, useGameStore } from './gameState'
 import type { GameStore } from './gameState'
 import { input } from './input'
 import { playerTransform } from './playerTransform'
 import type { BoxCollider, CircleCollider } from './types'
 
-export type InteractableKind = 'plot' | 'door' | 'bin' | 'boatman'
+export type InteractableKind =
+  | 'plot'
+  | 'door'
+  | 'bin'
+  | 'boatman'
+  | 'gate'
+  | 'note'
+  | 'stall'
+  | 'sign'
 
-export type ActionId = 'plant' | 'water' | 'harvest' | 'sleep' | 'sell' | 'sellEmpty' | 'talk'
+export type ActionId =
+  | 'plant'
+  | 'water'
+  | 'harvest'
+  | 'sleep'
+  | 'sell'
+  | 'sellEmpty'
+  | 'talk'
+  | 'rotateGate'
+  | 'readNote'
+  | 'stallClosed'
+  | 'sign'
 
 export interface Interactable {
   id: string
@@ -21,6 +40,7 @@ export interface Interactable {
   indicatorHeight: number
   plotId: number | null
   npcId: string | null
+  noteId: string | null
 }
 
 export interface FocusInfo {
@@ -44,6 +64,10 @@ const ACTION_LABEL: Record<ActionId, string> = {
   sell: 'Vender',
   sellEmpty: 'Vender (vazio)',
   talk: 'Falar',
+  rotateGate: 'Girar comporta',
+  readNote: 'Ler bilhete',
+  stallClosed: 'Fechada',
+  sign: 'Ilhota 2 (em breve)',
 }
 
 const { interaction, island, colliders } = config
@@ -64,6 +88,11 @@ function buildInteractables(): Interactable[] {
   const house = requireBox('house')
   const bin = requireBox('shipping-bin')
   const boatman = requireCircle('boatman')
+  const gate = getIslandBox(islands.gate.colliderId)
+  const note = getIslandBox('note-pedestal')
+  const stall = getIslandBox('stall')
+  const sign = getIslandBox(islands.rootBridge.signId)
+  const { indicatorHeights } = islands.interaction
 
   const plots = plotLayout.map(
     (plot): Interactable => ({
@@ -77,6 +106,7 @@ function buildInteractables(): Interactable[] {
       indicatorHeight: interaction.indicatorHeights.plot,
       plotId: plot.id,
       npcId: null,
+      noteId: null,
     }),
   )
 
@@ -93,6 +123,7 @@ function buildInteractables(): Interactable[] {
       indicatorHeight: interaction.indicatorHeights.door,
       plotId: null,
       npcId: null,
+      noteId: null,
     },
     {
       id: 'shipping-bin',
@@ -105,6 +136,7 @@ function buildInteractables(): Interactable[] {
       indicatorHeight: interaction.indicatorHeights.bin,
       plotId: null,
       npcId: null,
+      noteId: null,
     },
     {
       id: 'boatman',
@@ -117,6 +149,59 @@ function buildInteractables(): Interactable[] {
       indicatorHeight: interaction.indicatorHeights.boatman,
       plotId: null,
       npcId: 'boatman',
+      noteId: null,
+    },
+    {
+      id: 'gate',
+      kind: 'gate',
+      x: gate.x,
+      z: gate.z,
+      halfW: gate.w / 2,
+      halfD: gate.d / 2,
+      reach: islands.interaction.gateReach,
+      indicatorHeight: indicatorHeights.gate,
+      plotId: null,
+      npcId: null,
+      noteId: null,
+    },
+    {
+      id: 'note-1',
+      kind: 'note',
+      x: note.x,
+      z: note.z,
+      halfW: note.w / 2,
+      halfD: note.d / 2,
+      reach: islands.interaction.noteReach,
+      indicatorHeight: indicatorHeights.note,
+      plotId: null,
+      npcId: null,
+      noteId: 'note_1',
+    },
+    {
+      id: 'stall',
+      kind: 'stall',
+      x: stall.x,
+      z: stall.z,
+      halfW: stall.w / 2,
+      halfD: stall.d / 2,
+      reach: islands.interaction.stallReach,
+      indicatorHeight: indicatorHeights.stall,
+      plotId: null,
+      npcId: SEED_SELLER_ID,
+      noteId: null,
+    },
+    {
+      id: 'island2-sign',
+      kind: 'sign',
+      x: sign.x,
+      z: sign.z,
+      halfW: sign.w / 2,
+      halfD: sign.d / 2,
+      reach: islands.interaction.signReach,
+      indicatorHeight: indicatorHeights.sign,
+      plotId: null,
+      npcId: null,
+      noteId: null,
     },
   ]
 }
@@ -130,6 +215,7 @@ function resolveAction(target: Interactable, state: GameStore): ActionId | null 
       if (!plot) return null
       if (plot.cropId === null) return pickSeedCrop(state.seeds) !== null ? 'plant' : null
       if (plot.stage >= 2) return 'harvest'
+      if (state.aqueduct1Restored) return null
       return plot.watered ? null : 'water'
     }
     case 'door':
@@ -138,6 +224,14 @@ function resolveAction(target: Interactable, state: GameStore): ActionId | null 
       return state.harvested > 0 ? 'sell' : 'sellEmpty'
     case 'boatman':
       return 'talk'
+    case 'gate':
+      return state.aqueduct1Restored ? null : 'rotateGate'
+    case 'note':
+      return 'readNote'
+    case 'stall':
+      return state.aqueduct1Restored ? 'talk' : 'stallClosed'
+    case 'sign':
+      return state.aqueduct1Restored ? 'sign' : null
   }
 }
 
@@ -255,7 +349,26 @@ function runAction(candidate: FocusCandidate): void {
     case 'talk':
       if (interactable.npcId) store.openDialogue(interactable.npcId)
       break
+    case 'rotateGate':
+      store.rotateGate()
+      break
+    case 'readNote':
+      if (interactable.noteId) store.openNote(interactable.noteId)
+      break
+    case 'stallClosed':
+      store.showNotice(getNotice('stallClosed'))
+      break
+    case 'sign':
+      store.showNotice(getNotice('island2Soon'))
+      break
   }
+}
+
+function buyStartingSeed(): void {
+  const store = useGameStore.getState()
+  const crop = getCrop(cropsData.startingCrop)
+  if (store.buySeed(crop.id)) store.showNotice(getNotice('seedBought', { crop: crop.name }))
+  else store.showNotice(getNotice('notEnoughCoins'))
 }
 
 function handleAction(action: 'interact' | 'cancel'): void {
@@ -264,6 +377,15 @@ function handleAction(action: 'interact' | 'cancel'): void {
 
   if (state.daySummary) {
     state.closeSummary()
+    return
+  }
+  if (state.activeNote) {
+    state.closeNote()
+    return
+  }
+  if (state.shopOpen) {
+    if (action === 'interact') buyStartingSeed()
+    else state.closeShop()
     return
   }
   if (state.activeDialogue) {

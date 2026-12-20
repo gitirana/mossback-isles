@@ -5,6 +5,8 @@ import { DialogueBox } from './ui/DialogueBox'
 import { FadeOverlay } from './ui/FadeOverlay'
 import { Hud } from './ui/Hud'
 import { InteractionPrompt } from './ui/InteractionPrompt'
+import { NoteModal } from './ui/NoteModal'
+import { ShopModal } from './ui/ShopModal'
 
 export default function App() {
   return (
@@ -16,6 +18,8 @@ export default function App() {
       <DialogueBox />
       <FadeOverlay />
       <DaySummaryCard />
+      <NoteModal />
+      <ShopModal />
     </>
   )
 }

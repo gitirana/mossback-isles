@@ -36,6 +36,19 @@ const noticeStyle: CSSProperties = {
   borderRadius: 999,
   fontSize: 14,
   textAlign: 'center',
+  zIndex: 70,
+}
+
+const irrigationStyle: CSSProperties = {
+  ...panelStyle,
+  position: 'fixed',
+  bottom: 56,
+  left: 12,
+  padding: '4px 12px',
+  borderRadius: 999,
+  fontSize: 12,
+  fontWeight: 600,
+  opacity: 0.9,
 }
 
 const mutedStyle: CSSProperties = { opacity: 0.7 }
@@ -47,6 +60,7 @@ export function Hud() {
   const harvested = useGameStore((state) => state.harvested)
   const binItems = useGameStore((state) => state.shippingBin.items)
   const notice = useGameStore((state) => state.notice)
+  const aqueductLevel = useGameStore((state) => (state.aqueduct1Restored ? state.fountainLevel : 0))
 
   return (
     <>
@@ -59,6 +73,7 @@ export function Hud() {
         <span>Colheitas {harvested}</span>
         {binItems > 0 && <span style={mutedStyle}>Na caixa: {binItems}</span>}
       </div>
+      {aqueductLevel > 0 && <div style={irrigationStyle}>Aqueduto {aqueductLevel}/3 • Irrigação ativa</div>}
       {notice && (
         <div key={notice.id} style={noticeStyle}>
           {notice.text}

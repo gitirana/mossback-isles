@@ -19,3 +19,7 @@ export function useInputDevice(): InputDevice {
 export function interactGlyph(device: InputDevice): string {
   return device === 'gamepad' ? '✕' : 'E'
 }
+
+export function cancelGlyph(device: InputDevice): string {
+  return device === 'gamepad' ? '○' : 'Esc'
+}

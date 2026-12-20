@@ -138,8 +138,8 @@
       "y": 20,
       "z": 16
     },
-    "shadowMapSize": 2048,
-    "shadowExtent": 26,
+    "shadowMapSize": 4096,
+    "shadowExtent": 44,
     "shadowBias": -0.0004,
     "shadowNormalBias": 0.04
   },
@@ -177,7 +177,12 @@
     "boatmanDetail": "#FAF3E6",
     "binWood": "#A66C3E",
     "binLid": "#D9B58C",
-    "uiAccent": "#E88A9C"
+    "uiAccent": "#E88A9C",
+    "water": "#279C9F",
+    "canvas": "#FAF3E6",
+    "sellerBody": "#718B3E",
+    "sellerDetail": "#E88A9C",
+    "noteSheet": "#FAF3E6"
   },
   "farm": {
     "plotCols": 2,

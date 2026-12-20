@@ -16,6 +16,36 @@
         "Suas colheitas chegaram bem ao outro lado. Gente de lá já pergunta de onde vêm.",
         "Continue assim, no seu tempo. Eu passo sempre que a maré deixar."
       ]
+    },
+    "seed_seller": {
+      "name": "Sementeira",
+      "shopName": "Barraquinha de Sementes",
+      "first": [
+        "Ah! Você sentiu? A água voltou a correr pela vila. Eu estava do outro lado da ponte e a terra inteira estremeceu de alegria.",
+        "Obrigada por girar a comporta. As sementes já estavam com saudade de beber.",
+        "Reabri a minha barraquinha aqui na praça. Eu sou a Sementeira, e cuido das sementes destas ilhas.",
+        "Por enquanto só trouxe tomate-cereja. As outras ainda dormem na minha bolsa."
+      ],
+      "again": [
+        "Que bom ver você de novo! Dê uma olhada nas sementes."
+      ]
     }
+  },
+  "notes": {
+    "note_1": {
+      "title": "Para quem chegar depois",
+      "body": [
+        "Se você está lendo isto, a água ainda quer correr. Fui guardiã destas ilhas por tanto tempo que o musgo aprendeu o meu nome.",
+        "O arquipélago é um colar de ilhotas, e cada nascente é uma conta. Se uma seca, o fio inteiro fica mais frouxo.",
+        "Mantenha as nascentes vivas. A água que passa pela fonte acorda a terra, os canteiros e a vizinhança. Cuide dela, e ela cuidará de você."
+      ]
+    }
+  },
+  "notices": {
+    "aqueductRestored": "Aqueduto restaurado! A água voltou para a vila e seu canteiro agora se rega sozinho.",
+    "stallClosed": "A barraquinha está fechada. Talvez a água traga alguém de volta.",
+    "island2Soon": "A Ilhota 2 ainda está adormecida. Em breve.",
+    "notEnoughCoins": "Moedas insuficientes.",
+    "seedBought": "+1 semente de {crop}"
   }
 }

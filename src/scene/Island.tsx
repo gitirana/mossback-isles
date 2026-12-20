@@ -1,43 +1,20 @@
-import { config } from '../core/config'
+import { config, islands } from '../core/config'
+import { useGameStore } from '../core/gameState'
 import type { BoxCollider, CircleCollider } from '../core/types'
 import { Boatman, ShippingBin } from './Dock'
 import { Farm } from './Farm'
+import { RootBridge, WestBridge } from './Bridges'
+import { Islet1 } from './Islet'
+import { IslandGround, Rock, Tree } from './Props'
+import { Stall, WaterChannels } from './Village'
 
 const { island, colors, pier } = config
 const { groundY } = island
 
-function Tree({ collider }: { collider: CircleCollider }) {
-  const trunkHeight = collider.h * 0.45
-  const foliageRadius = collider.h * 0.3
-  return (
-    <group position={[collider.x, groundY, collider.z]}>
-      <mesh position={[0, trunkHeight / 2, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[collider.r * 0.5, collider.r * 0.65, trunkHeight, 8]} />
-        <meshStandardMaterial color={colors.treeTrunk} flatShading />
-      </mesh>
-      <mesh position={[0, collider.h - foliageRadius, 0]} castShadow receiveShadow>
-        <icosahedronGeometry args={[foliageRadius, 1]} />
-        <meshStandardMaterial color={colors.treeFoliage} flatShading />
-      </mesh>
-    </group>
-  )
-}
-
-function Rock({ collider }: { collider: CircleCollider }) {
-  return (
-    <mesh
-      position={[collider.x, groundY + collider.h / 2, collider.z]}
-      scale={[1, collider.h / (collider.r * 2), 1]}
-      castShadow
-      receiveShadow
-    >
-      <dodecahedronGeometry args={[collider.r, 0]} />
-      <meshStandardMaterial color={colors.rock} flatShading />
-    </mesh>
-  )
-}
-
 function Fountain({ collider }: { collider: CircleCollider }) {
+  const level = useGameStore((state) => state.fountainLevel)
+  const waterHeight = islands.fountain.waterHeightPerLevel * level
+  const waterRadius = collider.r * islands.fountain.waterRadiusRatio
   return (
     <group position={[collider.x, groundY, collider.z]}>
       <mesh position={[0, 0.3, 0]} castShadow receiveShadow>
@@ -48,6 +25,12 @@ function Fountain({ collider }: { collider: CircleCollider }) {
         <cylinderGeometry args={[collider.r * 0.82, collider.r * 0.82, 0.08, 24]} />
         <meshStandardMaterial color={colors.fountainFloor} roughness={1} flatShading />
       </mesh>
+      {level > 0 && (
+        <mesh position={[0, 0.62 + waterHeight / 2, 0]} receiveShadow>
+          <cylinderGeometry args={[waterRadius, waterRadius, waterHeight, 24]} />
+          <meshStandardMaterial color={colors.water} roughness={0.3} />
+        </mesh>
+      )}
       <mesh position={[0, collider.h / 2 + 0.3, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.28, 0.4, collider.h, 12]} />
         <meshStandardMaterial color={colors.fountainCore} flatShading />
@@ -114,26 +97,6 @@ function Obstacles() {
   )
 }
 
-function Ground() {
-  const rimTop = groundY - 0.08
-  const rimBottom = -1.5
-  const rimHeight = rimTop - rimBottom
-  return (
-    <>
-      <mesh position={[0, rimBottom + rimHeight / 2, 0]} castShadow receiveShadow>
-        <cylinderGeometry
-          args={[island.radius + island.rimWidth, island.radius + island.rimWidth + 0.3, rimHeight, island.segments]}
-        />
-        <meshStandardMaterial color={colors.rim} flatShading />
-      </mesh>
-      <mesh position={[0, groundY - 0.075, 0]} receiveShadow>
-        <cylinderGeometry args={[island.radius, island.radius, 0.15, island.segments]} />
-        <meshStandardMaterial color={colors.grass} />
-      </mesh>
-    </>
-  )
-}
-
 function Pier() {
   const deckThickness = 0.25
   const deckTop = groundY - 0.04
@@ -164,9 +127,20 @@ function Pier() {
 export function Island() {
   return (
     <group>
-      <Ground />
+      <IslandGround
+        x={0}
+        z={0}
+        radius={island.radius}
+        rimWidth={island.rimWidth}
+        segments={island.segments}
+      />
+      <WaterChannels />
       <Farm />
       <Pier />
+      <WestBridge />
+      <Islet1 />
+      <RootBridge />
+      <Stall />
       <Obstacles />
     </group>
   )

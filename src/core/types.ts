@@ -44,6 +44,7 @@ export interface CircleCollider {
   z: number
   r: number
   h: number
+  gate?: string
 }
 
 export interface BoxCollider {
@@ -54,6 +55,7 @@ export interface BoxCollider {
   w: number
   d: number
   h: number
+  gate?: string
 }
 
 export interface RectArea {
@@ -121,6 +123,11 @@ export interface Palette {
   binWood: string
   binLid: string
   uiAccent: string
+  water: string
+  canvas: string
+  sellerBody: string
+  sellerDetail: string
+  noteSheet: string
   gardenBorder: string
   treeTrunk: string
   treeFoliage: string
@@ -153,9 +160,12 @@ export interface GameConfig {
   colors: Palette
 }
 
+export type WalkableArea =
+  | { kind: 'circle'; x: number; z: number; r: number; gate?: string }
+  | { kind: 'rect'; x: number; z: number; w: number; d: number; gate?: string }
+
 export interface WalkableWorld {
-  islandRadius: number
-  pier: RectArea
+  areas: readonly WalkableArea[]
   circles: readonly CircleCollider[]
   boxes: readonly BoxCollider[]
 }
@@ -198,6 +208,7 @@ export interface CropDef {
   name: string
   growthDays: number
   sellPrice: number
+  buyPrice: number
   startingSeeds: number
   colors: CropColors
 }
@@ -209,11 +220,77 @@ export interface CropsFile {
 
 export interface NpcDialogues {
   name: string
+  shopName?: string
   first: string[]
   again: string[]
-  afterSale: string[]
+  afterSale?: string[]
+}
+
+export interface NoteDef {
+  title: string
+  body: string[]
 }
 
 export interface DialoguesFile {
   npcs: Record<string, NpcDialogues>
+  notes: Record<string, NoteDef>
+  notices: Record<string, string>
+}
+
+export interface IsletConfig {
+  x: number
+  z: number
+  radius: number
+  rimWidth: number
+  segments: number
+}
+
+export interface BridgeConfig extends RectArea {
+  postCount: number
+}
+
+export interface RootBridgeConfig extends RectArea {
+  plankCount: number
+  growthRate: number
+  gate: string
+  signId: string
+}
+
+export interface TroughConfig {
+  width: number
+  wallHeight: number
+  wallThickness: number
+  floorThickness: number
+  waterHeight: number
+  pillarXs: number[]
+  fillRate: number
+  segments: string[]
+}
+
+export interface ChannelSegment {
+  x1: number
+  z1: number
+  x2: number
+  z2: number
+  w: number
+}
+
+export interface IslandsInteraction {
+  gateReach: number
+  noteReach: number
+  stallReach: number
+  signReach: number
+  indicatorHeights: { gate: number; note: number; stall: number; sign: number }
+}
+
+export interface IslandsConfig {
+  islet1: IsletConfig
+  westBridge: BridgeConfig
+  rootBridge: RootBridgeConfig
+  trough: TroughConfig
+  gate: { colliderId: string; alignedStep: number; turnRate: number }
+  fountain: { waterHeightPerLevel: number; waterRadiusRatio: number }
+  channels: ChannelSegment[]
+  interaction: IslandsInteraction
+  colliders: { circles: CircleCollider[]; boxes: BoxCollider[] }
 }
