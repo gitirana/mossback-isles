@@ -3,11 +3,18 @@
 > Jogo *cozy* 3D em estilo diorama/*toy-box* que mistura **vida na vila** e **aventura de restauração**. Um(a) jovem aprendiz élfico(a) cultiva, vende, decora e reconstrói uma vila costeira adormecida enquanto explora três ilhotas vizinhas para reativar os aquedutos antigos — sem barra de energia e sem tarefas repetitivas.
 
 ## Status Atual
-- **Fase:** Produção — v0.1
-- **Versão-alvo atual:** `v0.1` — Fatia Vertical (vila mínima + Ilhota 1)
-- **Marco ativo:** `M1 — Greyboxing e Movimento`
-- **Próximo passo:** `Rodar o Prompt #02 no Claude (setup + movimento + controle PS4)
+- **Fase:** Produção — v0.2 (M4 concluído)
+- **Versão-alvo atual:** `v0.5` — Estações e Arquipélago Completo
+- **Marco ativo:** `M5 — As 4 Estações e as Ilhotas 2 e 3`
+- **Próximo passo:** `Iniciar M5 — sistema de 4 estações (seasons.json)`
 - **Engine atual:** Web (`Vite + TypeScript + React Three Fiber`) — *checkpoint de migração para Godot 4 ao fim do M3*.
+
+## Estado atual do Git
+- **Branch:** `main`
+- **Último commit de código:** `cc0d6dd` — feat(m4): modo decoracao com catalogo inicial, grade 2D, colisores dinamicos e barra lúdica
+- **Tags existentes:** `v0.1`, `v0.1-m1`, `v0.1-m2`, `v0.1-m3`
+- **Próxima tag a criar:** `v0.2-m4`
+- **Atualizado em:** `2026-12-20`
 
 ## Documentação
 - [01 — GDD (Contrato do Jogo)](01-GDD.md)

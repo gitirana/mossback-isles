@@ -50,16 +50,16 @@ Trabalhamos um marco pequeno por vez. Só avançamos quando o critério de "Pron
 
 ## 🎯 FASE `v0.2` — Tempo e Decoração
 
-### M4 — Relógio Suave, Modo Decoração e Atmosfera Inicial (Claude) *(Atual)*
+### M4 — Relógio Suave, Modo Decoração e Atmosfera Inicial (Claude) ✅ *(Concluído em 2026-12-20)*
 - [x] **#05A:** Relógio suave (`lighting.json`), neblina, lanternas, vaga-lumes, silhueta da tartaruga na fonte e +3 sementes.
 - [x] **#05A-fix:** Colisores das lanternas, luz de entardecer/noite recalibrada, destaque na tartaruga, balões de ação, ícones SVG e menus lúdicos (loja + caixa de venda) com navegação por analógico/setas.
-- [ ] **#05B:** Modo decoração (`decorate_mode`), grade 2D no quintal/praça, rotação/recolhimento e catálogo inicial (`decorations.json` com 7 itens).
+- [x] **#05B:** Modo decoração (`decorate_mode`), grade 2D no quintal/praça, rotação/recolhimento e catálogo inicial (`decorations.json` com 7 itens). *(Concluído em 2026-12-20)*
 
 ---
 
 ## 🎯 FASE `v0.5` — Estações e Arquipélago Completo
 
-### M5 — As 4 Estações e as Ilhotas 2 e 3
+### M5 — As 4 Estações e as Ilhotas 2 e 3 *(Atual)*
 - [ ] Implementar sistema de 4 estações (via `seasons.json`: paleta de luz/folhagem + sementes sazonais + colheita automática na virada)
 - [ ] Construir **Ilhota 2** (puzzle com 2 elementos) + bilhete 2 + 2º morador (barraquinha de decoração) + novos canteiros
 - [ ] Construir **Ilhota 3** (variação final) + bilhete 3 + 3º morador + sementes/itens raros
