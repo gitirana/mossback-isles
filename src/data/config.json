@@ -1,0 +1,89 @@
+{
+  "player": {
+    "maxSpeed": 5.2,
+    "accelerationRate": 14,
+    "decelerationRate": 16,
+    "rotationRate": 14,
+    "radius": 0.4,
+    "height": 1.4,
+    "stopEpsilon": 0.02,
+    "maxDelta": 0.05,
+    "start": { "x": 0, "z": 6 }
+  },
+  "input": {
+    "deadzone": 0.15
+  },
+  "camera": {
+    "fov": 30,
+    "elevationDeg": 50,
+    "yawDeg": 0,
+    "distance": 36,
+    "smoothing": 4.5,
+    "near": 0.1,
+    "far": 400,
+    "lookAtHeight": 0.6
+  },
+  "island": {
+    "radius": 14,
+    "groundY": 0.6,
+    "rimWidth": 0.5,
+    "segments": 48
+  },
+  "pier": { "x": 16.25, "z": 3, "w": 9.5, "d": 2.4 },
+  "garden": { "x": -7, "z": 3, "w": 5, "d": 3.5 },
+  "colliders": {
+    "circles": [
+      { "id": "fountain", "kind": "fountain", "x": 0, "z": 0, "r": 2.2, "h": 0.9 },
+      { "id": "tree-a", "kind": "tree", "x": 6, "z": -5, "r": 0.8, "h": 3.2 },
+      { "id": "tree-b", "kind": "tree", "x": -4, "z": -10, "r": 0.8, "h": 2.8 },
+      { "id": "tree-c", "kind": "tree", "x": 8.5, "z": 7, "r": 0.8, "h": 3.6 },
+      { "id": "rock-a", "kind": "rock", "x": -9, "z": 9, "r": 1.1, "h": 1.2 }
+    ],
+    "boxes": [
+      { "id": "house", "kind": "house", "x": -7, "z": -6, "w": 4.6, "d": 4.6, "h": 2.8 },
+      { "id": "crate", "kind": "block", "x": 4, "z": 8.5, "w": 1.6, "d": 1.6, "h": 1.2 }
+    ]
+  },
+  "sea": {
+    "size": 600,
+    "fogNear": 42,
+    "fogFar": 120
+  },
+  "lighting": {
+    "hemiIntensity": 0.7,
+    "dirIntensity": 2.4,
+    "dirPosition": { "x": -22, "y": 20, "z": 16 },
+    "shadowMapSize": 2048,
+    "shadowExtent": 26,
+    "shadowBias": -0.0004,
+    "shadowNormalBias": 0.04
+  },
+  "hud": {
+    "actionDisplayMs": 1000
+  },
+  "colors": {
+    "sea": "#279C9F",
+    "seaDeep": "#176F83",
+    "grass": "#718B3E",
+    "rim": "#D9B58C",
+    "houseWall": "#FAF3E6",
+    "houseRoof": "#CC7045",
+    "pier": "#A66C3E",
+    "fountainBasin": "#D9B58C",
+    "fountainCore": "#A88B70",
+    "gardenSoil": "#A88B70",
+    "gardenBorder": "#A6A34D",
+    "treeTrunk": "#A66C3E",
+    "treeFoliage": "#A6A34D",
+    "rock": "#A88B70",
+    "block": "#D9B58C",
+    "playerTunic": "#FAF3E6",
+    "playerBackpack": "#A66C3E",
+    "playerDetail": "#718B3E",
+    "hemiSky": "#FAF3E6",
+    "hemiGround": "#279C9F",
+    "sun": "#FFD49A",
+    "uiText": "#3A2C25",
+    "uiBackground": "#FAF3E6"
+  }
+}
