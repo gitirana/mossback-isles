@@ -26,37 +26,34 @@ Trabalhamos um marco pequeno por vez. Só avançamos quando o critério de "Pron
 - [x] Adicionar colisões básicas (bordas da ilha e blocos de teste)
 - **Nota:** validado com sucesso no navegador (Pro Controller via Gamepad API + teclado), sem *drift* e com deslizamento nas colisões.
 
-### M2 — Rotina Mínima da Vila (Claude) *(Atual)*
-- [ ] Criar indicador contextual acima de objetos interativos (troca entre `✕` e `E`)
-- [ ] Implementar canteiro inicial (4 espaços) + 1 tipo de planta (via `crops.json`)
-- [ ] Implementar ciclo manual: plantar → regar com regador → dormir na porta da casa → planta cresce → colher
-- [ ] Criar caixa de venda no píer + contador simples de moedas (pago ao dormir)
-- [ ] Implementar caixa de diálogo (via `dialogues.json`) com o Barqueiro
-- **Pronto quando:** você consegue plantar, regar, dormir, colher e vender sua 1ª colheita sem bugs.
+### M2 — Rotina Mínima da Vila (Claude) ✅ *(Concluído em 2026-12-19)*
+- [x] Criar indicador contextual acima de objetos interativos (troca entre `✕` e `E`)
+- [x] Implementar canteiro inicial (4 espaços) + 1 tipo de planta (via `crops.json`)
+- [x] Implementar ciclo manual: plantar → regar com regador → dormir na porta da casa → planta cresce → colher
+- [x] Criar caixa de venda no píer + contador simples de moedas (pago ao dormir)
+- [x] Implementar caixa de diálogo (via `dialogues.json`) com o Barqueiro
+- **Nota:** `zustand` adicionado; selo flutuante via projeção 2D (sem `drei`); tag `v0.1-m2` publicada.
 
-### M3 — Ilhota 1 e Automação pelo Aqueduto (Claude)
-- [ ] Adicionar ponte de madeira ligando a Vila à **Ilhota 1**
-- [ ] Montar o puzzle simples da calha (girar comporta) + 1º bilhete da Antiga Guardiã
-- [ ] Ao ativar o aqueduto: água flui, Fonte Central vai para `1/3` e o **canteiro inicial vira irrigado automaticamente para sempre**
-- [ ] Reabrir a **1ª barraquinha** na praça com a 1ª moradora (vendedora de sementes)
-- [ ] Fazer surgir a ponte de raízes apontando para a futura Ilhota 2
-- **Pronto quando:** o loop duplo completo funciona e a recompensa da automação é sentida na prática.
+### M3 — Ilhota 1 e Automação pelo Aqueduto (Claude) ✅ *(Concluído em 2026-12-20)*
+- [x] Adicionar ponte de madeira ligando a Vila à **Ilhota 1**
+- [x] Montar o puzzle simples da calha (girar comporta) + 1º bilhete da Antiga Guardiã
+- [x] Ao ativar o aqueduto: água flui, Fonte Central vai para `1/3` e o **canteiro inicial vira irrigado automaticamente para sempre**
+- [x] Reabrir a **1ª barraquinha** na praça com a 1ª moradora (vendedora de sementes)
+- [x] Fazer surgir a ponte de raízes apontando para a futura Ilhota 2
+- **Nota:** loop completo validado sem bugs (incluindo compra na barraquinha); tags `v0.1-m3` e `v0.1` publicadas. **Fatia Vertical `v0.1` encerrada.**
 
-> ### 🚦 CHECKPOINT DE ENGINE (Web vs. Godot 4)
-> Antes de construir relógio, decoração e o resto da vila, avaliar:
-> - [ ] A jogabilidade e o ritmo da `v0.1` estão divertidos?
-> - [ ] Montar a vila, iluminação dinâmica e decoração está fluido na Web ou já pede o editor visual do Godot 4?
-> - [ ] **Decisão:** seguir na Web até a `v1.0` **OU** portar a `v0.1` (reaproveitando JSONs + `.glb`) para **Godot 4**.
+> ### 🚦 CHECKPOINT DE ENGINE (Web vs. Godot 4) ✅ *(2026-12-20)*
+> - [x] A jogabilidade e o ritmo da `v0.1` estão divertidos? *(Andar fluido e loop validado sem bugs; falta apenas atmosfera/mistério, esperado no greyboxing.)*
+> - [x] **Decisão:** **seguir na Web (`Vite + R3F`) até a `v1.0`** *(ver DEC-012)*.
 
 ---
 
 ## 🎯 FASE `v0.2` — Tempo e Decoração
 
-### M4 — Relógio Suave e Modo Decoração
-- [ ] Implementar relógio suave (manhã → tarde → noite com lanternas acendendo, via `lighting.json`) — sem desmaio
-- [ ] Criar modo decoração (`△` / `B`) para posicionar itens simples no quintal e na praça
-- [ ] Criar catálogo inicial de 5 a 8 itens de decoração (via `decorations.json`)
-- [ ] Adicionar mais 2 ou 3 tipos de sementes na 1ª barraquinha
+### M4 — Relógio Suave, Modo Decoração e Atmosfera Inicial (Claude) *(Atual)*
+- [x] **#05A:** Relógio suave (`lighting.json`), neblina, lanternas, vaga-lumes, silhueta da tartaruga na fonte e +3 sementes.
+- [x] **#05A-fix:** Colisores das lanternas, luz de entardecer/noite recalibrada, destaque na tartaruga, balões de ação, ícones SVG e menus lúdicos (loja + caixa de venda) com navegação por analógico/setas.
+- [ ] **#05B:** Modo decoração (`decorate_mode`), grade 2D no quintal/praça, rotação/recolhimento e catálogo inicial (`decorations.json` com 7 itens).
 
 ---
 

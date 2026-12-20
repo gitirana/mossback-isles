@@ -3,8 +3,8 @@
 **Título oficial:** Mossback Isles *(anteriormente "Brisa e Aqueduto")*  
 **Gênero:** *Cozy life-sim* + aventura leve de restauração e exploração  
 **Escopo em camadas:** `v0.1` (Fatia Vertical jogável) → `v0.2` (Tempo & Decoração) → `v0.5` (Estações & Arquipélago) → `v1.0` (Polimento)  
-**Plataforma (v1):** PC (navegador) com controle de PS4 (DualShock 4 via USB/Bluetooth) e teclado como alternativa  
-**Última atualização:** 2026-12-19
+**Plataforma (v1):** PC (navegador) com controle via Gamepad API (HUD exibe "Controle") e teclado como alternativa  
+**Última atualização:** 2026-12-20
 
 ---
 
@@ -124,6 +124,7 @@ O código **nunca** lê teclas ou botões diretamente; tudo passa por ações ma
 | `cancel` | `○` (Bola) | `Esc` | Fechar diálogo / loja / sair do modo decoração |
 | `cycle_prev` / `cycle_next` | `L1` / `R1` | `Q` / `R` | Alternar semente ou item na barra rápida |
 | `decorate_mode` | `△` (Triângulo) | `B` | Entrar/sair do modo decoração *(na `v0.2+`)* |
+| `rotate` | `□` (Quadrado) | `F` | Girar item em 90° no modo decoração |
 | `pause` | `Options` | `Tab` | Menu de pausa simples |
 
 - **Deadzone obrigatória:** `0.15` no analógico esquerdo para evitar *drift*.
@@ -147,7 +148,7 @@ O código **nunca** lê teclas ou botões diretamente; tudo passa por ações ma
 ---
 
 ## 10. Arquitetura e Portabilidade
-- **Stack inicial:** `Vite` + `TypeScript` + `React` + `React Three Fiber` (Three.js).
+- **Stack definitiva até v1.0 (DEC-012):** `Vite` + `TypeScript` + `React` + `React Three Fiber` (Three.js).
 - **Separação limpa:**
   - `src/data/*.json` → `crops.json`, `seasons.json`, `lighting.json`, `decorations.json`, `dialogues.json`, `islands.json`, `config.json` (velocidade, FOV, *deadzone*).
   - `src/core/` → estado do jogo, economia, ciclo de dias e regras (independente de renderização).
