@@ -1,0 +1,21 @@
+{
+  "npcs": {
+    "boatman": {
+      "name": "Barqueiro",
+      "first": [
+        "Ora, ora... uma ilha musgosa com gente nova! Bem-vindo. Eu sou o Barqueiro.",
+        "Está vendo aquela caixa de madeira perto do píer? É a caixa de venda.",
+        "Deixe nela o que você colher. Eu levo tudo no meu barco, e o pagamento chega quando você for dormir.",
+        "Sem pressa por aqui. A maré sempre volta."
+      ],
+      "again": [
+        "Olá de novo! A caixa de venda continua ali, esperando suas colheitas.",
+        "Colheu, deixou na caixa, dormiu. Assim a ilha anda no seu ritmo."
+      ],
+      "afterSale": [
+        "Suas colheitas chegaram bem ao outro lado. Gente de lá já pergunta de onde vêm.",
+        "Continue assim, no seu tempo. Eu passo sempre que a maré deixar."
+      ]
+    }
+  }
+}

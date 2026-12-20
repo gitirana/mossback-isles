@@ -1,0 +1,21 @@
+import { useSyncExternalStore } from 'react'
+import { input } from '../core/input'
+import type { InputDevice } from '../core/types'
+
+function subscribe(onChange: () => void): () => void {
+  return input.subscribe((event) => {
+    if (event.type === 'device') onChange()
+  })
+}
+
+function getSnapshot(): InputDevice {
+  return input.state.lastDevice
+}
+
+export function useInputDevice(): InputDevice {
+  return useSyncExternalStore(subscribe, getSnapshot)
+}
+
+export function interactGlyph(device: InputDevice): string {
+  return device === 'gamepad' ? '✕' : 'E'
+}

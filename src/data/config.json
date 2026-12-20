@@ -8,7 +8,10 @@
     "height": 1.4,
     "stopEpsilon": 0.02,
     "maxDelta": 0.05,
-    "start": { "x": 0, "z": 6 }
+    "start": {
+      "x": 0,
+      "z": 6
+    }
   },
   "input": {
     "deadzone": 0.15
@@ -29,19 +32,97 @@
     "rimWidth": 0.5,
     "segments": 48
   },
-  "pier": { "x": 16.25, "z": 3, "w": 9.5, "d": 2.4 },
-  "garden": { "x": -7, "z": 3, "w": 5, "d": 3.5 },
+  "pier": {
+    "x": 16.25,
+    "z": 3,
+    "w": 9.5,
+    "d": 2.4
+  },
+  "garden": {
+    "x": -7,
+    "z": 3,
+    "w": 5,
+    "d": 3.5
+  },
   "colliders": {
     "circles": [
-      { "id": "fountain", "kind": "fountain", "x": 0, "z": 0, "r": 2.2, "h": 0.9 },
-      { "id": "tree-a", "kind": "tree", "x": 6, "z": -5, "r": 0.8, "h": 3.2 },
-      { "id": "tree-b", "kind": "tree", "x": -4, "z": -10, "r": 0.8, "h": 2.8 },
-      { "id": "tree-c", "kind": "tree", "x": 8.5, "z": 7, "r": 0.8, "h": 3.6 },
-      { "id": "rock-a", "kind": "rock", "x": -9, "z": 9, "r": 1.1, "h": 1.2 }
+      {
+        "id": "fountain",
+        "kind": "fountain",
+        "x": 0,
+        "z": 0,
+        "r": 2.2,
+        "h": 0.9
+      },
+      {
+        "id": "tree-a",
+        "kind": "tree",
+        "x": 6,
+        "z": -5,
+        "r": 0.8,
+        "h": 3.2
+      },
+      {
+        "id": "tree-b",
+        "kind": "tree",
+        "x": -4,
+        "z": -10,
+        "r": 0.8,
+        "h": 2.8
+      },
+      {
+        "id": "tree-c",
+        "kind": "tree",
+        "x": 8.5,
+        "z": 7,
+        "r": 0.8,
+        "h": 3.6
+      },
+      {
+        "id": "rock-a",
+        "kind": "rock",
+        "x": -9,
+        "z": 9,
+        "r": 1.1,
+        "h": 1.2
+      },
+      {
+        "id": "boatman",
+        "kind": "boatman",
+        "x": 19.2,
+        "z": 3.9,
+        "r": 0.45,
+        "h": 1.5
+      }
     ],
     "boxes": [
-      { "id": "house", "kind": "house", "x": -7, "z": -6, "w": 4.6, "d": 4.6, "h": 2.8 },
-      { "id": "crate", "kind": "block", "x": 4, "z": 8.5, "w": 1.6, "d": 1.6, "h": 1.2 }
+      {
+        "id": "house",
+        "kind": "house",
+        "x": -7,
+        "z": -6,
+        "w": 4.6,
+        "d": 4.6,
+        "h": 2.8
+      },
+      {
+        "id": "crate",
+        "kind": "block",
+        "x": 4,
+        "z": 8.5,
+        "w": 1.6,
+        "d": 1.6,
+        "h": 1.2
+      },
+      {
+        "id": "shipping-bin",
+        "kind": "shippingBin",
+        "x": 11,
+        "z": 5.7,
+        "w": 1.4,
+        "d": 1.0,
+        "h": 0.9
+      }
     ]
   },
   "sea": {
@@ -52,14 +133,19 @@
   "lighting": {
     "hemiIntensity": 0.7,
     "dirIntensity": 2.4,
-    "dirPosition": { "x": -22, "y": 20, "z": 16 },
+    "dirPosition": {
+      "x": -22,
+      "y": 20,
+      "z": 16
+    },
     "shadowMapSize": 2048,
     "shadowExtent": 26,
     "shadowBias": -0.0004,
     "shadowNormalBias": 0.04
   },
   "hud": {
-    "actionDisplayMs": 1000
+    "actionDisplayMs": 1000,
+    "noticeMs": 2400
   },
   "colors": {
     "sea": "#279C9F",
@@ -84,6 +170,38 @@
     "hemiGround": "#279C9F",
     "sun": "#FFD49A",
     "uiText": "#3A2C25",
-    "uiBackground": "#FAF3E6"
+    "uiBackground": "#FAF3E6",
+    "gardenSoilWet": "#A66C3E",
+    "fountainFloor": "#A88B70",
+    "boatmanBody": "#176F83",
+    "boatmanDetail": "#FAF3E6",
+    "binWood": "#A66C3E",
+    "binLid": "#D9B58C",
+    "uiAccent": "#E88A9C"
+  },
+  "farm": {
+    "plotCols": 2,
+    "plotRows": 2,
+    "plotW": 2,
+    "plotD": 1.3,
+    "gap": 0.3,
+    "soilHeight": 0.12
+  },
+  "interaction": {
+    "plotReach": 0.35,
+    "doorReach": 2,
+    "binReach": 2.1,
+    "npcReach": 2.4,
+    "facingBias": 0.5,
+    "indicatorHeights": {
+      "plot": 1.3,
+      "door": 2.2,
+      "bin": 1.6,
+      "boatman": 2.2
+    }
+  },
+  "sleep": {
+    "fadeMs": 380,
+    "holdMs": 300
   }
 }

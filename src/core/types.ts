@@ -114,6 +114,13 @@ export interface Palette {
   fountainBasin: string
   fountainCore: string
   gardenSoil: string
+  gardenSoilWet: string
+  fountainFloor: string
+  boatmanBody: string
+  boatmanDetail: string
+  binWood: string
+  binLid: string
+  uiAccent: string
   gardenBorder: string
   treeTrunk: string
   treeFoliage: string
@@ -139,7 +146,10 @@ export interface GameConfig {
   colliders: { circles: CircleCollider[]; boxes: BoxCollider[] }
   sea: { size: number; fogNear: number; fogFar: number }
   lighting: LightingConfig
-  hud: { actionDisplayMs: number }
+  hud: { actionDisplayMs: number; noticeMs: number }
+  farm: FarmConfig
+  interaction: InteractionConfig
+  sleep: { fadeMs: number; holdMs: number }
   colors: Palette
 }
 
@@ -148,4 +158,62 @@ export interface WalkableWorld {
   pier: RectArea
   circles: readonly CircleCollider[]
   boxes: readonly BoxCollider[]
+}
+
+export interface FarmConfig {
+  plotCols: number
+  plotRows: number
+  plotW: number
+  plotD: number
+  gap: number
+  soilHeight: number
+}
+
+export interface InteractionConfig {
+  plotReach: number
+  doorReach: number
+  binReach: number
+  npcReach: number
+  facingBias: number
+  indicatorHeights: { plot: number; door: number; bin: number; boatman: number }
+}
+
+export interface PlotLayout {
+  id: number
+  x: number
+  z: number
+  w: number
+  d: number
+}
+
+export interface CropColors {
+  seed: string
+  sprout: string
+  mature: string
+  highlight: string
+}
+
+export interface CropDef {
+  id: string
+  name: string
+  growthDays: number
+  sellPrice: number
+  startingSeeds: number
+  colors: CropColors
+}
+
+export interface CropsFile {
+  startingCrop: string
+  crops: CropDef[]
+}
+
+export interface NpcDialogues {
+  name: string
+  first: string[]
+  again: string[]
+  afterSale: string[]
+}
+
+export interface DialoguesFile {
+  npcs: Record<string, NpcDialogues>
 }

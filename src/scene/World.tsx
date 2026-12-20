@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import type { Group } from 'three'
 import { config } from '../core/config'
 import { DioramaCamera } from './DioramaCamera'
+import { InteractionSystem } from './InteractionSystem'
 import { Island } from './Island'
 import { Lighting } from './Lighting'
 import { Player } from './Player'
@@ -21,6 +22,7 @@ function WorldContents() {
       <Sea />
       <Island />
       <Player playerRef={playerRef} />
+      <InteractionSystem />
       <DioramaCamera targetRef={playerRef} />
     </>
   )

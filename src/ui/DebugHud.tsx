@@ -7,7 +7,7 @@ import type { ActionName, InputDevice } from '../core/types'
 const { colors, hud } = config
 
 const DEVICE_LABEL: Record<InputDevice, string> = {
-  gamepad: 'DualShock 4',
+  gamepad: 'Controle',
   keyboard: 'Teclado',
 }
 
@@ -26,23 +26,6 @@ const badgeStyle: CSSProperties = {
   pointerEvents: 'none',
   userSelect: 'none',
   boxShadow: '0 2px 0 rgba(58, 44, 37, 0.25)',
-}
-
-const noticeStyle: CSSProperties = {
-  position: 'fixed',
-  bottom: 12,
-  left: '50%',
-  transform: 'translateX(-50%)',
-  padding: '6px 14px',
-  borderRadius: 999,
-  background: colors.uiBackground,
-  color: colors.uiText,
-  fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-  fontSize: 12,
-  opacity: 0.85,
-  pointerEvents: 'none',
-  userSelect: 'none',
-  whiteSpace: 'nowrap',
 }
 
 export function DebugHud() {
@@ -69,12 +52,9 @@ export function DebugHud() {
   }, [])
 
   return (
-    <>
-      <div style={badgeStyle}>
-        <div>Dispositivo: {DEVICE_LABEL[device]}</div>
-        <div>Ação: {action ?? '—'}</div>
-      </div>
-      <div style={noticeStyle}>M1 — Greyboxing | Conecte o PS4 ou use WASD</div>
-    </>
+    <div style={badgeStyle}>
+      <div>Dispositivo: {DEVICE_LABEL[device]}</div>
+      <div>Ação: {action ?? '—'}</div>
+    </div>
   )
 }

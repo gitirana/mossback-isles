@@ -1,4 +1,4 @@
-# 🌿 Brisa e Aqueduto *(título provisório)*
+# Mossback Isles
 
 > Jogo *cozy* 3D em estilo diorama/*toy-box* que mistura **vida na vila** e **aventura de restauração**. Um(a) jovem aprendiz élfico(a) cultiva, vende, decora e reconstrói uma vila costeira adormecida enquanto explora três ilhotas vizinhas para reativar os aquedutos antigos — sem barra de energia e sem tarefas repetitivas.
 

@@ -63,3 +63,9 @@ Registro curto das decisões estruturais do projeto e do porquê de cada escolha
 - **Status:** Aceita
 - **Decisão:** A **tartaruga de cerâmica** (branca/creme com ondas turquesa, musgo e broto no casco) é o Espírito da Água oficial. Evolução visual prevista conforme as nascentes: casco seco → musgo → brotinho → flor aberta (0/3 → 3/3). O sapo de cerâmica descartado será reaproveitado como estatueta decorativa vendida pelo 2º morador. O padrão creme com ondas turquesa é adotado como motivo visual da cerâmica da vila (regador, vasos, fonte).
 - **Motivo:** A tartaruga tem leitura superior na câmera top-down (~50°), traduz visualmente a ideia de "mini-ilha viva" e a folha do sapo poderia tampar o rosto vista de cima.
+
+## DEC-011 — Título oficial: Mossback Isles
+- **Data:** 2026-12-19
+- **Status:** Aceita
+- **Decisão:** Adotar **Mossback Isles** como título oficial do jogo (e `gitirana/mossback-isles` como repositório principal), substituindo o título provisório *Brisa e Aqueduto*.
+- **Motivo:** Nome curto, memorável em inglês e diretamente ligado à identidade visual do Espírito da Água (tartaruga de cerâmica com musgo no casco) e à estrutura de arquipélago.

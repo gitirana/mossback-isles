@@ -1,6 +1,6 @@
 # 01 — Game Design Document (GDD)
 
-**Título provisório:** Brisa e Aqueduto  
+**Título oficial:** Mossback Isles *(anteriormente "Brisa e Aqueduto")*  
 **Gênero:** *Cozy life-sim* + aventura leve de restauração e exploração  
 **Escopo em camadas:** `v0.1` (Fatia Vertical jogável) → `v0.2` (Tempo & Decoração) → `v0.5` (Estações & Arquipélago) → `v1.0` (Polimento)  
 **Plataforma (v1):** PC (navegador) com controle de PS4 (DualShock 4 via USB/Bluetooth) e teclado como alternativa  

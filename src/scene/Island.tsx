@@ -1,7 +1,9 @@
 import { config } from '../core/config'
 import type { BoxCollider, CircleCollider } from '../core/types'
+import { Boatman, ShippingBin } from './Dock'
+import { Farm } from './Farm'
 
-const { island, colors, pier, garden } = config
+const { island, colors, pier } = config
 const { groundY } = island
 
 function Tree({ collider }: { collider: CircleCollider }) {
@@ -44,7 +46,7 @@ function Fountain({ collider }: { collider: CircleCollider }) {
       </mesh>
       <mesh position={[0, 0.58, 0]} receiveShadow>
         <cylinderGeometry args={[collider.r * 0.82, collider.r * 0.82, 0.08, 24]} />
-        <meshStandardMaterial color={colors.sea} roughness={0.4} />
+        <meshStandardMaterial color={colors.fountainFloor} roughness={1} flatShading />
       </mesh>
       <mesh position={[0, collider.h / 2 + 0.3, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.28, 0.4, collider.h, 12]} />
@@ -98,15 +100,16 @@ function Obstacles() {
       {config.colliders.circles.map((collider) => {
         if (collider.kind === 'tree') return <Tree key={collider.id} collider={collider} />
         if (collider.kind === 'fountain') return <Fountain key={collider.id} collider={collider} />
+        if (collider.kind === 'boatman') return <Boatman key={collider.id} collider={collider} />
         return <Rock key={collider.id} collider={collider} />
       })}
-      {config.colliders.boxes.map((collider) =>
-        collider.kind === 'house' ? (
-          <House key={collider.id} collider={collider} />
-        ) : (
-          <Block key={collider.id} collider={collider} />
-        ),
-      )}
+      {config.colliders.boxes.map((collider) => {
+        if (collider.kind === 'house') return <House key={collider.id} collider={collider} />
+        if (collider.kind === 'shippingBin') {
+          return <ShippingBin key={collider.id} collider={collider} />
+        }
+        return <Block key={collider.id} collider={collider} />
+      })}
     </>
   )
 }
@@ -128,21 +131,6 @@ function Ground() {
         <meshStandardMaterial color={colors.grass} />
       </mesh>
     </>
-  )
-}
-
-function GardenPlot() {
-  return (
-    <group position={[garden.x, groundY, garden.z]}>
-      <mesh position={[0, 0.03, 0]} receiveShadow>
-        <boxGeometry args={[garden.w, 0.06, garden.d]} />
-        <meshStandardMaterial color={colors.gardenBorder} />
-      </mesh>
-      <mesh position={[0, 0.05, 0]} receiveShadow>
-        <boxGeometry args={[garden.w - 0.4, 0.06, garden.d - 0.4]} />
-        <meshStandardMaterial color={colors.gardenSoil} />
-      </mesh>
-    </group>
   )
 }
 
@@ -177,7 +165,7 @@ export function Island() {
   return (
     <group>
       <Ground />
-      <GardenPlot />
+      <Farm />
       <Pier />
       <Obstacles />
     </group>

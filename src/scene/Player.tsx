@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import type { RefObject } from 'react'
 import type { Group } from 'three'
 import { config, walkableWorld } from '../core/config'
+import { useGameStore, isInputLocked } from '../core/gameState'
 import { input } from '../core/input'
 import {
   dampAngle,
@@ -10,12 +11,14 @@ import {
   inputToWorld,
   resolveCollisions,
 } from '../core/physics'
-import type { Planar } from '../core/types'
+import { playerTransform } from '../core/playerTransform'
+import type { Planar, Vec2 } from '../core/types'
 
 const { player, camera, island, colors } = config
 const cameraYaw = (camera.yawDeg * Math.PI) / 180
 const capsuleLength = Math.max(player.height - player.radius * 2, 0.01)
 const INPUT_FACING_THRESHOLD = 0.1
+const NO_MOVE: Vec2 = { x: 0, y: 0 }
 
 interface PlayerProps {
   playerRef: RefObject<Group | null>
@@ -45,7 +48,8 @@ export function Player({ playerRef }: PlayerProps) {
     const tgt = target.current
     const nxt = next.current
 
-    inputToWorld(input.state.move, cameraYaw, dir)
+    const locked = isInputLocked(useGameStore.getState())
+    inputToWorld(locked ? NO_MOVE : input.state.move, cameraYaw, dir)
     tgt.x = dir.x * player.maxSpeed
     tgt.z = dir.z * player.maxSpeed
 
@@ -75,6 +79,10 @@ export function Player({ playerRef }: PlayerProps) {
         dt,
       )
     }
+
+    playerTransform.x = pos.x
+    playerTransform.z = pos.z
+    playerTransform.heading = heading.current
 
     root.position.set(pos.x, island.groundY, pos.z)
     body.rotation.y = heading.current

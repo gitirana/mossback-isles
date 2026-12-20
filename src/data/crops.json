@@ -1,0 +1,18 @@
+{
+  "startingCrop": "tomate_cereja",
+  "crops": [
+    {
+      "id": "tomate_cereja",
+      "name": "Tomate-cereja",
+      "growthDays": 2,
+      "sellPrice": 15,
+      "startingSeeds": 6,
+      "colors": {
+        "seed": "#D9B58C",
+        "sprout": "#718B3E",
+        "mature": "#A6A34D",
+        "highlight": "#E88A9C"
+      }
+    }
+  ]
+}
